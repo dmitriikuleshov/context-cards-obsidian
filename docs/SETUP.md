@@ -228,7 +228,7 @@ The screenshots below show the **current plugin views in the standalone preview*
 
 Read Markdown in **Reading Mode** or **Live Preview**, select a word or expression, and click **Explain word / phrase**. You can also use the Context Cards commands in Obsidian's command palette.
 
-Both modes share the **Context Cards** header, settings button and draft selector. Vocabulary labels include the source title after the word in parentheses, such as **brush off (The Last Train)**. Writing shows the source title below the selector. The selector appears even when there is one draft.
+Both modes share the **Context Cards** header, settings button and draft picker. With multiple drafts, the picker expands below the current draft. Vocabulary entries show the word and source title on separate lines, and writing entries show the source title and date. A single draft is shown as a label.
 
 The latest **four** drafts in each mode can be restored across restarts. The two lists are independent. Clearing either list keeps existing Anki notes.
 
@@ -406,7 +406,7 @@ Writing preferences apply to the next analysis or **Recheck selection**. Existin
 
 The latest four writing sessions are stored with plugin data when **Restore unfinished drafts** is enabled. They are independent of the four vocabulary drafts. Rechecking replaces the session's suggestions and unexported exercise drafts; it is disabled after a finding has been exported. Use a fresh selection for new writing.
 
-**Clear all** appears beside the selector even with one writing draft. It clears writing drafts and cancels analysis/preparation while keeping vocabulary drafts, saved review notes and Anki cards. With no writing drafts, the selector and clearing button disappear. Clearing is disabled during saving or export.
+**Clear all** appears beside the current writing draft. It clears writing drafts and cancels analysis/preparation while keeping vocabulary drafts, saved review notes and Anki cards. With no writing drafts, the picker and clearing button disappear. Clearing is disabled during saving or export.
 
 Successful exports show **Added to Anki**. A matching existing practice note can be reused, and retries skip findings already exported. Matching uses the normalised error/pattern key, not a complete semantic understanding of every equivalent mistake. An export interrupted halfway preserves successful note identifiers so you can retry the remaining cards.
 

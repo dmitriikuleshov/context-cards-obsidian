@@ -12,6 +12,7 @@ import {
 } from './writing';
 import { writingHighlights } from './writing-workflow';
 import { enhanceSelects } from './select-menu';
+import { renderDraftPicker } from './draft-picker';
 import { DeckSuggest } from './deck-suggest';
 import { renderPanelHeader, renderSourceHeading } from './panel-header';
 import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
@@ -163,6 +164,7 @@ export class WritingView extends ItemView {
   render() {
     this.deckSuggest?.close();
     this.dropdownCleanup?.();
+    this.dropdownCleanup = undefined;
     const root = this.contentEl,
       owner = this.scrollOwner(),
       scroll = owner.scrollTop;
@@ -193,15 +195,19 @@ export class WritingView extends ItemView {
     }
     this.current = s.id;
     const draftRow = root.createDiv({ cls: 'cc-draft-switcher' });
-    const picker = draftRow.createEl('select', { attr: { 'aria-label': 'Writing review' } });
-    for (const item of sessions)
-      picker.createEl('option', {
-        text: `${item.capture.book} · ${item.created.slice(0, 16).replace('T', ' ')}`,
-        attr: { value: item.id },
-      });
-    picker.value = s.id;
-    picker.addEventListener('change', () =>
-      this.show(sessions.find((s) => s.id === picker.value)!),
+    const closeDraftPicker = renderDraftPicker(
+      draftRow,
+      'Writing review',
+      sessions.map((item) => ({
+        id: item.id,
+        title: item.capture.book,
+        description: item.created.slice(0, 16).replace('T', ' '),
+      })),
+      s.id,
+      (id) => {
+        const selected = this.host.writing.sessions.find((item) => item.id === id);
+        if (selected) this.show(selected);
+      },
     );
     const clear = draftRow.createEl('button', {
       text: 'Clear all',
@@ -278,7 +284,11 @@ export class WritingView extends ItemView {
       else this.renderReview(body, s);
       this.renderFooter(root, s);
     }
-    this.dropdownCleanup = enhanceSelects(root);
+    const closeSelects = enhanceSelects(root);
+    this.dropdownCleanup = () => {
+      closeDraftPicker();
+      closeSelects();
+    };
     const key = `${this.current}/${this.screen}/${this.editing ?? ''}`;
     this.scrollOwner().scrollTop = this.renderKey === key ? scroll : 0;
     if (this.renderKey === key && focusKey) {

@@ -5,7 +5,7 @@ import { answerValid, contextHtml, htmlText, issues, typedAnswer } from './text'
 import { visibleDraft } from './fields';
 import { CARD_CSS } from './templates';
 import { PREVIEW_ANSWER_CSS, previewAnswer } from './preview-answer';
-import { enhanceSelects } from './select-menu';
+import { renderDraftPicker } from './draft-picker';
 import { DeckPicker } from './deck-picker';
 import { TagEditorState } from './tag-editor';
 import { renderPanelHeader } from './panel-header';
@@ -25,7 +25,7 @@ export class ReviewView extends ItemView {
   private destination?: HTMLElement;
   private warning?: HTMLElement;
   private sections = new Map<string, boolean>();
-  private dropdownCleanup?: () => void;
+  private draftPickerCleanup?: () => void;
   private deckPicker?: DeckPicker;
   private errorState?: { id: string; error: string; phase: Draft['phase'] };
   private exampleStates = new WeakMap<Draft, ExamplesEditorState>();
@@ -52,7 +52,7 @@ export class ReviewView extends ItemView {
   async onClose() {
     this.closeSidebarDialog();
     this.deckPicker?.close();
-    this.dropdownCleanup?.();
+    this.draftPickerCleanup?.();
     this.previewObserver?.disconnect();
     this.cancelPreviewFlip();
   }
@@ -317,7 +317,8 @@ export class ReviewView extends ItemView {
   render() {
     this.deckPicker?.close();
     this.deckPicker = undefined;
-    this.dropdownCleanup?.();
+    this.draftPickerCleanup?.();
+    this.draftPickerCleanup = undefined;
     this.previewObserver?.disconnect();
     this.cancelPreviewFlip();
     this.previewFrame = undefined;
@@ -370,22 +371,20 @@ export class ReviewView extends ItemView {
     }
     this.currentId = draft.id;
     const switcher = root.createDiv({ cls: 'cc-draft-switcher' });
-    const select = switcher.createEl('select', { attr: { 'aria-label': 'Choose a draft' } });
-    select.dataset.ccField = 'draft-switcher';
-    for (const item of [...this.plugin.drafts].reverse()) {
-      const word = `${item.phase === 'saved' ? '✓ ' : ''}${item.expression || item.answer}`;
-      const option = select.createEl('option', {
-        text: `${word} (${item.capture.book})`,
-        value: item.id,
-      });
-      option.dataset.ccWord = word;
-      option.dataset.ccSource = item.capture.book;
-    }
-    select.value = draft.id;
-    select.addEventListener('change', () => {
-      this.currentId = select.value;
-      this.render();
-    });
+    this.draftPickerCleanup = renderDraftPicker(
+      switcher,
+      'Choose a draft',
+      [...this.plugin.drafts].reverse().map((item) => ({
+        id: item.id,
+        title: `${item.phase === 'saved' ? '✓ ' : ''}${item.expression || item.answer}`,
+        description: item.capture.book,
+      })),
+      draft.id,
+      (id) => {
+        this.currentId = id;
+        this.render();
+      },
+    );
     const clear = this.button(
       switcher,
       'Clear drafts…',
@@ -514,7 +513,6 @@ export class ReviewView extends ItemView {
     else this.renderEditor(body, draft);
     this.footer = root.createDiv({ cls: 'cc-footer' });
     this.refreshFooter(draft);
-    this.dropdownCleanup = enhanceSelects(root);
     if (focusKey) {
       const replacement = Array.from(
         root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-cc-field]'),

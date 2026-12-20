@@ -20,14 +20,15 @@ for (const width of [390, 1000]) {
       await expect(
         page.getByRole('button', { name: 'Open Context Cards settings', exact: true }),
       ).toBeVisible();
-      await expect(page.locator('.cc-draft-switcher > .cc-select-button')).toHaveCount(1);
+      await expect(page.locator('.cc-draft-switcher .cc-draft-current')).toHaveCount(1);
+      await expect(page.locator('.cc-draft-switcher .cc-draft-trigger')).toHaveCount(0);
       await expect(clear).toHaveText(mode === 'vocabulary' ? 'Clear drafts…' : 'Clear all');
       await expect(page.getByRole('button', { name: 'Open source', exact: true })).toHaveCount(0);
       if (mode === 'vocabulary') {
-        await expect(page.locator('.cc-draft-switcher .cc-select-value')).toHaveText(
+        await expect(page.locator('.cc-draft-switcher .cc-draft-value')).toHaveText(
           'brush off (The Last Train)',
         );
-        const source = page.locator('.cc-draft-switcher .cc-select-source');
+        const source = page.locator('.cc-draft-switcher .cc-draft-source');
         await expect(source).toHaveText('(The Last Train)');
         await expect(source).toHaveCSS('font-size', '12px');
         await expect(source).toHaveCSS('font-weight', '400');
@@ -42,7 +43,7 @@ for (const width of [390, 1000]) {
             return {
               height: rect.height,
               // The vocabulary action has a longer caption and shares the row with the picker.
-              width: element.matches('.cc-clear-drafts, .cc-select-button')
+              width: element.matches('.cc-clear-drafts, .cc-draft-current')
                 ? undefined
                 : rect.width,
               padding: style.padding,
@@ -54,7 +55,7 @@ for (const width of [390, 1000]) {
             };
           };
           const picker = root
-            .querySelector('.cc-draft-switcher > .cc-select-button')!
+            .querySelector('.cc-draft-switcher .cc-draft-current')!
             .getBoundingClientRect();
           const clear = root.querySelector('.cc-clear-drafts')!.getBoundingClientRect();
           return {
@@ -65,7 +66,7 @@ for (const width of [390, 1000]) {
             brand: geometry('.cc-brand'),
             settings: geometry('.cc-panel-header > button'),
             switcher: geometry('.cc-draft-switcher'),
-            picker: geometry('.cc-draft-switcher > .cc-select-button'),
+            picker: geometry('.cc-draft-switcher .cc-draft-current'),
             clear: geometry('.cc-clear-drafts'),
           };
         }),

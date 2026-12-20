@@ -172,7 +172,7 @@ for (const width of [320, 1000]) {
     const clear = page.getByRole('button', { name: 'Clear drafts…', exact: true });
     const field = page.getByLabel('Meaning in this context', { exact: true });
     await field.fill('My own meaning');
-    const picker = page.locator('.cc-draft-switcher > .cc-select-button');
+    const picker = page.locator('.cc-draft-switcher .cc-draft-current');
     const pickerBefore = await picker.boundingBox();
     await clear.click();
     const confirm = page.getByRole('dialog', { name: 'Clear this vocabulary draft?' });
@@ -194,7 +194,7 @@ for (const width of [320, 1000]) {
     // Click through the dimmed backdrop at the selector's actual position.
     await page.mouse.click(pickerBefore!.x + 10, pickerBefore!.y + 10);
     await expect(confirm).toBeVisible();
-    await expect(picker).toHaveAttribute('aria-expanded', 'false');
+    await expect(picker.locator('.cc-select-chevron')).toHaveCount(0);
     if (width === 1000) {
       const outside = page.getByRole('textbox', { name: 'Find in note' });
       await outside.click();
@@ -260,7 +260,7 @@ test('clearing during generation warns before stopping work and preserves the pr
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.cc-draft-switcher option')).toHaveCount(2);
+  await expect(page.locator('.cc-draft-option')).toHaveCount(2);
 });
 test('clear drafts stays disabled while another draft is being sent to Anki', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 850 });
@@ -285,7 +285,7 @@ test('clear drafts stays disabled while another draft is being sent to Anki', as
   await expect(page.getByText('2 drafts cleared')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Keep the words worth keeping.' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.locator('.cc-draft-switcher option')).toHaveCount(2);
+  await expect(page.locator('.cc-draft-option')).toHaveCount(2);
   await expect(page.getByLabel('Word or expression', { exact: true })).toBeEnabled();
 });
 test('review, edit and both expandable hints work in a real browser', async ({ page }) => {

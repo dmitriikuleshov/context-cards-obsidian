@@ -101,6 +101,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 - **Improved** — Vocabulary answer previews show the word, pronunciation and contextual meaning first, with more compact text and expandable sections for the source, word details and examples.
 - **Improved** — The vocabulary note type in Anki hides the source footer. New exports show all answer sections in a compact layout. Existing cards keep their learning content and review schedule.
 - **Improved** — Vocabulary draft fields are read-only during preparation and become editable again when generation ends or is cancelled.
+- **Improved** — Both draft pickers open an inline list with a separate subtitle for each draft. A single draft is shown as a label.
 
 ## Current maintenance state
 

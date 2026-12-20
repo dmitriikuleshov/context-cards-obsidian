@@ -1,27 +1,68 @@
 import { test, expect } from '@playwright/test';
 
 for (const mode of ['vocabulary', 'writing']) {
-  test(`the ${mode} draft menu toggles closed on its trigger without changing the draft`, async ({
+  test(`the ${mode} draft chooser expands in place and switches drafts from the keyboard`, async ({
     page,
   }) => {
     await page.goto(mode === 'writing' ? '/?writing=1' : '/');
-    const picker = page.locator('.cc-draft-switcher > .cc-select-button');
+    const picker = page.locator('.cc-draft-trigger');
+    await expect(picker).toHaveCount(0);
+    await expect(page.locator('.cc-draft-current')).toBeVisible();
+    await page.evaluate((mode) => {
+      if (mode === 'writing') {
+        const { session, host, view } = (window as any).writingPreview;
+        const second = structuredClone(session);
+        second.id = 'second';
+        second.capture.book = 'Second writing draft';
+        host.writing.sessions.push(second);
+        view.render();
+      } else {
+        const { draft, host, view } = (window as any).contextCardsPreview;
+        host.drafts.push({ ...structuredClone(draft), id: 'second', expression: 'survival' });
+        view.render();
+      }
+    }, mode);
+    const list = page.getByRole('group', { name: 'Drafts', exact: true });
     const label = await picker.textContent();
+    const following = page.locator(mode === 'writing' ? '.cc-source-heading' : '.cc-tabs');
+    const closedPosition = (await following.boundingBox())!.y;
     for (let i = 0; i < 3; i++) {
       await picker.click();
-      await expect(page.getByRole('menu')).toBeVisible();
+      await expect(list).toBeVisible();
       await expect(picker).toHaveAttribute('aria-expanded', 'true');
+      expect((await list.boundingBox())!.width).toBe((await picker.boundingBox())!.width);
+      expect((await following.boundingBox())!.y).toBeGreaterThan(closedPosition);
       await picker.click();
-      await expect(page.getByRole('menu')).toHaveCount(0);
+      await expect(list).toBeHidden();
       await expect(picker).toHaveAttribute('aria-expanded', 'false');
       await expect(picker).toBeFocused();
       await expect(picker).toHaveText(label!);
     }
     await picker.press('Enter');
-    await expect(page.getByRole('menu')).toBeVisible();
+    await expect(list).toBeVisible();
+    await page.screenshot({ path: `.test-artifacts/draft-picker-${mode}-open.png` });
     await page.keyboard.press('Escape');
     await expect(picker).toBeFocused();
-    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(list).toBeHidden();
+    await picker.press('ArrowDown');
+    await expect(list.locator('[aria-pressed=true]')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(picker).toContainText(mode === 'writing' ? 'Second writing draft' : 'survival');
+    await expect(picker).toBeFocused();
+    await expect(list).toBeHidden();
+    await picker.click();
+    await list.getByRole('button').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(list).toBeHidden();
+    await expect(page.locator('.cc-clear-drafts')).toBeFocused();
+    if (mode === 'vocabulary') {
+      await picker.click();
+      const preview = page.getByRole('button', { name: 'Preview cards', exact: true });
+      await preview.click();
+      await expect(preview).toHaveAttribute('aria-pressed', 'true');
+      await expect(list).toBeHidden();
+    }
   });
 }
 
@@ -166,9 +207,7 @@ for (const dark of [false, true]) {
     );
   });
 }
-test('draft chooser uses the same menu and long titles wrap without horizontal overflow', async ({
-  page,
-}) => {
+test('long writing draft titles wrap within the inline chooser', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.goto('/?writing=1');
   await page.evaluate(() => {
@@ -180,14 +219,18 @@ test('draft chooser uses the same menu and long titles wrap without horizontal o
     p.view.render();
   });
   await page.getByLabel('Writing review', { exact: true }).click();
-  await expect(page.getByRole('menuitemcheckbox')).toHaveCount(2);
-  const bounds = (await page.getByRole('menu').boundingBox())!;
+  const list = page.getByRole('group', { name: 'Drafts', exact: true });
+  const options = list.getByRole('button');
+  await expect(options).toHaveCount(2);
+  const bounds = (await list.boundingBox())!;
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-  await page.getByRole('menuitemcheckbox').last().click();
+  await expect(options.last().locator('.cc-draft-title')).toHaveCSS('white-space', 'normal');
+  await page.screenshot({ path: '.test-artifacts/draft-picker-writing-narrow.png' });
+  await options.last().click();
   await expect(page.getByLabel('Writing review', { exact: true })).toContainText(
     'A very long book title',
   );
-  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(list).toBeHidden();
 });
 test('deck suggestions use the theme and still allow a new deck name', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 });
