@@ -92,8 +92,12 @@ the corrections and choose which grammar/vocabulary findings become cards.
 Click Review N cards, check the exercises, then Add N cards to Anki.
 One chosen correction creates one card. Exporting also saves a Markdown review.
 
-In Vocabulary, choose Clear drafts and confirm the count. Undo is available
-until you create another vocabulary draft or reload the plugin.
+In Vocabulary, click the highlighted Recall answer to select a different
+occurrence or edit its source passage in the sidebar dialog.
+Open Deck to search existing Anki decks or use a new name. Refresh reloads
+the list from Anki. In Tags, Space or Enter turns the typed tag into a chip.
+Choose Clear drafts and confirm the count. Undo is available until you
+create another vocabulary draft or reload the plugin.
 In Find mistakes, Clear all only clears writing drafts. Anki notes are kept.
 Edit draft / Preview cards switches between vocabulary editing and card previews.
 New errors scroll the panel to the top and explain which service needs attention.
