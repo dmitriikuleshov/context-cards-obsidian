@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Anki, DuplicateError, searchQuote } from '../../src/anki';
-import { FIELDS, TEMPLATES } from '../../src/templates';
+import { ANKI_COMPACT_CSS, CARD_CSS, FIELDS, TEMPLATES } from '../../src/templates';
 import { DEFAULTS } from '../../src/types';
 import * as http from '../../src/http';
 import { draft } from './fixtures';
@@ -87,12 +87,14 @@ describe('safe note model migration', () => {
         .spyOn(anki, 'action')
         .mockResolvedValueOnce([DEFAULTS.noteType])
         .mockResolvedValueOnce([...FIELDS])
-        .mockResolvedValueOnce(templates());
+        .mockResolvedValueOnce(templates())
+        .mockResolvedValueOnce({ css: CARD_CSS + ANKI_COMPACT_CSS });
     await anki.ensureModel();
     expect(action.mock.calls.map(([name]) => name)).toEqual([
       'modelNames',
       'modelFieldNames',
       'modelTemplates',
+      'modelStyling',
     ]);
   });
   for (const fields of [

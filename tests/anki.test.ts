@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { Anki, DuplicateError, searchQuote } from '../src/anki';
 import { DEFAULTS, type Draft, type Settings } from '../src/types';
 import { createDraft } from '../src/text';
-import { FIELDS, TEMPLATES } from '../src/templates';
+import { ANKI_COMPACT_STYLE_MARKER, CARD_CSS, FIELDS, TEMPLATES } from '../src/templates';
 
 interface StoredNote {
   id: number;
@@ -21,6 +21,7 @@ describe('AnkiConnect integration with an isolated HTTP server', () => {
     models: string[],
     loseResponse: boolean;
   let modelFields: string[], modelTemplates: Record<string, { Front: string; Back: string }>;
+  let modelCss: string;
   function draft(): Draft {
     const d = createDraft(
       {
@@ -58,6 +59,7 @@ describe('AnkiConnect integration with an isolated HTTP server', () => {
     calls = [];
     models = [];
     modelFields = [...FIELDS];
+    modelCss = CARD_CSS;
     modelTemplates = Object.fromEntries(
       TEMPLATES.map((t) => [t.Name, { Front: t.Front, Back: t.Back }]),
     );
@@ -76,6 +78,7 @@ describe('AnkiConnect integration with an isolated HTTP server', () => {
           break;
         case 'createModel':
           models.push(p.modelName);
+          modelCss = p.css;
           result = {};
           break;
         case 'modelFieldNames':
@@ -91,6 +94,12 @@ describe('AnkiConnect integration with an isolated HTTP server', () => {
         case 'updateModelTemplates':
           Object.assign(modelTemplates, p.model.templates);
           result = null;
+          break;
+        case 'modelStyling':
+          result = { css: modelCss };
+          break;
+        case 'updateModelStyling':
+          modelCss = p.model.css;
           break;
         case 'createDeck':
           result = 1;
@@ -181,7 +190,38 @@ describe('AnkiConnect integration with an isolated HTTP server', () => {
     expect(notes[0]!.fields.GapContext).not.toContain('brushed off');
     expect(notes[0]!.tags).toEqual(['english', 'books::test']);
     expect(calls.find((c) => c.action === 'createModel')!.params.cardTemplates).toEqual(TEMPLATES);
+    expect(modelCss).toContain(ANKI_COMPACT_STYLE_MARKER);
     expect(calls.every((c) => c.key === 'local-test-key')).toBe(true);
+  });
+  it('styles new exports in the same model without replacing templates or editing old notes', async () => {
+    models = [settings.noteType];
+    const originalTemplates = structuredClone(modelTemplates);
+    const originalCss = CARD_CSS + '\n.card { --custom-color: navy; }\n';
+    modelCss = originalCss;
+    const existing = {
+      id: 1000,
+      fields: { Key: 'older-note', Expression: 'carry on', Source: 'Book' },
+      deckName: DEFAULTS.rootDeck,
+      modelName: settings.noteType,
+      tags: ['reading'],
+    };
+    notes.push(structuredClone(existing));
+    const client = new Anki(settings);
+    await client.add(draft());
+    await client.ensureModel();
+
+    expect(notes[0]).toEqual(existing);
+    expect(notes[1]!.modelName).toBe(existing.modelName);
+    expect(notes[1]!.fields.Source).toContain('class="cc-anki-compact"');
+    expect(modelFields).toEqual(FIELDS);
+    expect(modelTemplates).toEqual(originalTemplates);
+    expect(modelCss.startsWith(originalCss)).toBe(true);
+    expect(calls.filter((c) => c.action === 'updateModelStyling')).toHaveLength(1);
+    expect(
+      calls.some((c) =>
+        ['createModel', 'updateModelTemplates', 'modelFieldAdd'].includes(c.action),
+      ),
+    ).toBe(false);
   });
   it('does not add again when the same draft is retried', async () => {
     const d = draft(),

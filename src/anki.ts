@@ -1,5 +1,7 @@
 import { endpoint, jsonRequest } from './http';
 import {
+  ANKI_COMPACT_CSS,
+  ANKI_COMPACT_STYLE_MARKER,
   FIELDS,
   CARD_CSS,
   TEMPLATES,
@@ -62,7 +64,7 @@ export class Anki {
       await this.action('createModel', {
         modelName: this.settings.noteType,
         inOrderFields: FIELDS,
-        css: CARD_CSS,
+        css: CARD_CSS + ANKI_COMPACT_CSS,
         cardTemplates: TEMPLATES,
       });
       return;
@@ -129,6 +131,20 @@ export class Anki {
       await this.action('updateModelTemplates', {
         model: { name: this.settings.noteType, templates: updates },
       });
+    const normalize = (value: string) => value.replace(/\r\n/g, '\n').trim();
+    if (
+      TEMPLATES.every(
+        ({ Name, Back }) => normalize((updates[Name] ?? templates[Name]!).Back) === normalize(Back),
+      )
+    ) {
+      const { css } = await this.action<{ css: string }>('modelStyling', {
+        modelName: this.settings.noteType,
+      });
+      if (!css.includes(ANKI_COMPACT_STYLE_MARKER))
+        await this.action('updateModelStyling', {
+          model: { name: this.settings.noteType, css: css + '\n' + ANKI_COMPACT_CSS },
+        });
+    }
   }
   async byKey(key: string): Promise<number[]> {
     return this.action('findNotes', {

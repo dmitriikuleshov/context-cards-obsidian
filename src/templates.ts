@@ -44,6 +44,78 @@ hr#answer { border:0; border-top:1px solid #d9ddd2; margin:24px 0; }
 .nightMode #typeans,.night_mode #typeans { background:#293029; color:#e5e9df; border:1px solid #55614d; }
 .nightMode hr#answer,.night_mode hr#answer { border-color:#485241; }
 `;
+const compactAnswer = ':is(.cc-preview-answer,.cc-card:has(.cc-anki-compact))';
+export const COMPACT_ANSWER_CSS = `
+${compactAnswer} {
+  --cc-answer-line: #dce0d4;
+  --cc-answer-muted: #58664f;
+  --cc-answer-hover: #edf0e7;
+  --cc-answer-quote: #f0f1e9;
+  font-size: 15px;
+  line-height: 1.55;
+}
+:is(.nightMode,.night_mode)${compactAnswer}, :is(.nightMode,.night_mode) ${compactAnswer} {
+  --cc-answer-line: #424b40;
+  --cc-answer-muted: #b0bda6;
+  --cc-answer-hover: #2b3328;
+  --cc-answer-quote: #262d25;
+}
+${compactAnswer} .cc-expression {
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.15;
+  margin: 0;
+}
+${compactAnswer} .cc-notes {
+  font-size: 13px;
+  color: var(--cc-answer-muted);
+  margin-top: 5px;
+}
+${compactAnswer} .cc-answer-meaning { margin: 14px 0 0; }
+${compactAnswer} .cc-meaning {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.52;
+  margin: 4px 0 0;
+}
+${compactAnswer} .cc-label {
+  color: var(--cc-answer-muted);
+  font: 600 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0 0 3px;
+}
+${compactAnswer} .cc-context {
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--cc-answer-quote);
+  border-inline-start: 2px solid var(--cc-answer-muted);
+  border-radius: 0 6px 6px 0;
+  padding: 8px 11px;
+}
+${compactAnswer} ul { margin: 4px 0 0; padding-inline-start: 18px; }
+${compactAnswer} ul + .cc-label { margin-top: 10px; }
+${compactAnswer} li + li { margin-top: 3px; }
+`;
+const exportedAnswer = '.cc-card:has(.cc-anki-compact)';
+export const ANKI_COMPACT_STYLE_MARKER = '/* Context Cards: compact vocabulary export */';
+export const ANKI_COMPACT_CSS = `${ANKI_COMPACT_STYLE_MARKER}
+${COMPACT_ANSWER_CSS}
+body.card:has(.cc-anki-compact) { padding: clamp(14px, 3.2vw, 22px); }
+${exportedAnswer} { display: flex; flex-direction: column; }
+${exportedAnswer} > .cc-expression { order: -4; }
+${exportedAnswer} > .cc-metadata { order: -3; }
+${exportedAnswer} > .cc-metadata:not(:has(span)) { display: none; }
+${exportedAnswer} > .cc-metadata span + span::before { content: "· "; }
+${exportedAnswer} > .cc-label:has(+ .cc-meaning) { order: -2; margin-top: 14px; }
+${exportedAnswer} > .cc-meaning { order: -1; }
+${exportedAnswer} > .cc-context { margin-top: 12px; }
+${exportedAnswer} > .cc-label:not(:has(+ .cc-meaning)) { margin-top: 12px; }
+${exportedAnswer} > .cc-source { margin-top: 16px; font-size: 12px; color: var(--cc-answer-muted); }
+/* Recall includes the question on the back. Keep the native comparison visible. */
+body.card:has(.cc-anki-compact) .cc-card:not(:has(.cc-anki-compact)) > :is(.cc-eyebrow,.cc-context,.cc-details,.cc-label) { display: none; }
+body.card:has(.cc-anki-compact) hr#answer { border: 0; margin: 0; }
+body.card:has(.cc-anki-compact) #typeans { padding: 0; font-size: 15px; white-space: pre-wrap; }
+`;
 const source = '<div class="cc-source">{{Source}}</div>';
 export function metadataHtml(grammar = true, ipa = true): string {
   return `<div class="cc-notes cc-metadata">${grammar ? '{{#PartOfSpeech}}<span>{{PartOfSpeech}}</span>{{/PartOfSpeech}}' : ''}${grammar && ipa ? ' ' : ''}${ipa ? '{{#AmericanIPA}}<span>{{AmericanIPA}}</span>{{/AmericanIPA}}' : ''}</div>`;
@@ -143,7 +215,7 @@ export function noteFields(draft: Draft, settings?: Partial<Settings>): Record<s
     Explanation: htmlText(draft.explanation),
     Examples: draft.examples.length ? examplesHtml(draft) : '',
     UsageNotes: draft.notes.filter((v) => v.trim()).length ? list(draft.notes) : '',
-    Source: `${escapeHtml(draft.capture.book)} · <a href="${escapeHtml(sourceUri(draft.capture))}">Open source in Obsidian</a>`,
+    Source: `${escapeHtml(draft.capture.book)} · <a href="${escapeHtml(sourceUri(draft.capture))}">Open source in Obsidian</a><span class="cc-anki-compact" hidden></span>`,
     Created: draft.created,
   };
 }

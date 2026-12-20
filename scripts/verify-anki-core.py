@@ -21,6 +21,24 @@ with tempfile.TemporaryDirectory(prefix="context-cards-anki-") as directory:
         model["css"] = fixture["css"]
         col.models.add(model)
         deck = col.decks.id(fixture["deck"])
+        existing = col.new_note(model)
+        for key, value in fixture["note"].items():
+            existing[key] = value
+        existing["Key"] = "previous-export"
+        existing["Expression"] = "carry on"
+        existing["Source"] = existing["Source"].replace('<span class="cc-anki-compact" hidden></span>', "")
+        col.add_note(existing, deck)
+        state = [(c.id, c.did, c.queue, c.type, c.ivl, c.due) for c in existing.cards()]
+        existing_fields = list(existing.items())
+        existing_templates = [(t["qfmt"], t["afmt"]) for t in model["tmpls"]]
+        model["css"] += fixture["compactCss"]
+        col.models.save(model)
+        existing = col.get_note(existing.id)
+        assert state == [(c.id, c.did, c.queue, c.type, c.ivl, c.due) for c in existing.cards()]
+        assert existing_fields == list(existing.items())
+        assert existing_templates == [(t["qfmt"], t["afmt"]) for t in existing.note_type()["tmpls"]]
+        assert all('class="cc-anki-compact"' not in c.answer() for c in existing.cards())
+
         note = col.new_note(model)
         for key, value in fixture["note"].items():
             note[key] = value
@@ -38,6 +56,8 @@ with tempfile.TemporaryDirectory(prefix="context-cards-anki-") as directory:
         assert "brushed off" in cards[1].answer()
         for card in cards:
             assert "phrasal verb" in card.answer()
+            assert 'class="cc-anki-compact"' in card.answer()
+            assert 'class="cc-anki-compact"' not in card.question()
             assert "A general definition. A broader clarification." in card.answer()
             assert fixture["note"]["AmericanIPA"] in card.answer()
             assert card.answer().count("<li>") == 5
