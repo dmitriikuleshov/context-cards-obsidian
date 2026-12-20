@@ -1738,6 +1738,123 @@
 .cc-destination-tools .cc-field {
   margin-bottom: 10px;
 }
+.cc-tag-editor {
+  --cc-tag-fill: #e7eee0;
+  --cc-tag-edge: #cdd9c3;
+  --cc-tag-ink: #35432d;
+  --cc-tag-hover: #d3ddce;
+}
+.theme-dark .cc-tag-editor {
+  --cc-tag-fill: #343e2e;
+  --cc-tag-edge: #4a5841;
+  --cc-tag-ink: #cfddc2;
+  --cc-tag-hover: #4b5148;
+}
+.cc-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px 8px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border: 1px solid var(--cc-line);
+  border-radius: 7px;
+  background: var(--background-primary);
+}
+.cc-tag-row:focus-within {
+  border-color: var(--cc-accent);
+  outline: 1px solid var(--cc-accent);
+}
+.cc-tag-chips {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.cc-tag-chips:empty {
+  display: none;
+}
+.cc-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 3px 3px 9px;
+  border: 1px solid var(--cc-tag-edge);
+  border-radius: 6px;
+  background: var(--cc-tag-fill);
+  color: var(--cc-tag-ink);
+  white-space: nowrap;
+}
+.cc-panel .cc-tag-chip button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.cc-panel .cc-tag-chip button::before,
+.cc-panel .cc-tag-chip button::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.cc-panel .cc-tag-chip button::before {
+  transform: rotate(45deg);
+}
+.cc-panel .cc-tag-chip button::after {
+  transform: rotate(-45deg);
+}
+.cc-panel .cc-tag-chip button:hover:not(:disabled) {
+  color: var(--text-normal);
+  background: var(--cc-tag-hover);
+  box-shadow: none;
+}
+.cc-panel .cc-tag-chip button:focus-visible {
+  outline: 2px solid var(--cc-accent);
+  outline-offset: -2px;
+}
+.cc-panel .cc-tag-row input {
+  flex: 1 0 112px;
+  width: 112px;
+  min-width: 112px;
+  min-height: 30px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+.cc-panel .cc-tag-row input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.cc-tag-hint {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+@media (pointer: coarse) {
+  .cc-panel .cc-tag-chip button {
+    width: 44px;
+    height: 44px;
+  }
+  .cc-panel .cc-tag-row input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
 
 /* Themed select controls. Open lists use Obsidian's DOM menu, never the OS popup. */
 select.cc-native-select {

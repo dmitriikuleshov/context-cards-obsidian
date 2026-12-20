@@ -275,7 +275,7 @@ describe('editable review panel', () => {
     expect(field('Meaning in this context').value).toBe(original);
   });
   it('keeps technical fields available and remembers expanded sections after an update', () => {
-    const { view, field } = setup();
+    const { view, field, draft } = setup();
     const technical = view.contentEl.querySelector<HTMLDetailsElement>('.cc-technical')!;
     expect(technical.open).toBe(false);
     technical.open = true;
@@ -285,7 +285,9 @@ describe('editable review panel', () => {
     tags.focus();
     view.render();
     expect(view.contentEl.querySelector<HTMLDetailsElement>('.cc-technical')!.open).toBe(true);
-    expect(field('Tags').value).toBe('english reading');
+    expect(field('Tags').value).toBe('reading');
+    expect(view.contentEl.querySelector('.cc-tag-chips')!.textContent).toContain('english');
+    expect(draft.tags).toBe('context-cards english reading');
     expect(document.activeElement).toBe(field('Tags'));
     expect(view.contentEl.querySelector('.cc-field-hint')).toBeNull();
   });

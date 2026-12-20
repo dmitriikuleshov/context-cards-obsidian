@@ -95,6 +95,8 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
+- **Improved** — Vocabulary tags appear as removable chips in a single row. Space and Enter add tags, and long lists scroll horizontally.
+
 - **Improved** — The Vocabulary deck picker shows the deck hierarchy, searches by name or path, and scrolls long lists under a fixed search field. Refresh reloads the Anki list in place, and the picker accepts custom destinations.
 
 - **Improved** — Vocabulary highlights the exact Recall answer in the source passage. Click it to choose a different occurrence or edit the passage in a sidebar dialog. Hovering over the passage field keeps the text clear of Obsidian tooltips.

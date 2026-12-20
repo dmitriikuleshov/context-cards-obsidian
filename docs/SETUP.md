@@ -277,7 +277,9 @@ Use **Add usage** to create another meaning group and **Add example** to add a s
 
 ![The Vocabulary deck picker above the footer](images/destination.png)
 
-Open **Deck** in the Vocabulary footer to browse subdecks, search by name or path, or select **Use as a new deck** after entering a name. The list scrolls beneath the search field. Use **Refresh** in the picker to reload deck names from Anki, then select the new name if you renamed the current destination. Expand **Tags** to edit tags.
+Open **Deck** in the Vocabulary footer to browse subdecks, search by name or path, or select **Use as a new deck** after entering a name. The list scrolls beneath the search field. Use **Refresh** in the picker to reload deck names from Anki, then select the new name if you renamed the current destination.
+
+Expand **Tags** in the footer. Press **Space** or **Enter** to turn the typed name into a chip. Click its **×** to remove it. Use `::` for nested tags. The row scrolls horizontally when it fills up.
 
 - **Generate draft / Regenerate:** generate teaching content. For a proposed replacement, choose **Apply new version** or **Keep my draft** to retain your current edits.
 - **Add to Anki:** export the approved note. Required enabled fields and a valid source answer must be present.

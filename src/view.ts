@@ -6,6 +6,7 @@ import { visibleDraft } from './fields';
 import { CARD_CSS, examplesHtml } from './templates';
 import { enhanceSelects } from './select-menu';
 import { DeckPicker } from './deck-picker';
+import { TagEditorState } from './tag-editor';
 import { renderPanelHeader } from './panel-header';
 import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
 import { ExamplesEditorState, renderExamplesEditor } from './examples-editor';
@@ -26,6 +27,7 @@ export class ReviewView extends ItemView {
   private deckPicker?: DeckPicker;
   private errorState?: { id: string; error: string; phase: Draft['phase'] };
   private exampleStates = new WeakMap<Draft, ExamplesEditorState>();
+  private tagStates = new WeakMap<Draft, TagEditorState>();
   private sidebarOverlay?: HTMLElement;
   constructor(
     leaf: WorkspaceLeaf,
@@ -653,15 +655,20 @@ export class ReviewView extends ItemView {
     const technical = this.section(destination, 'anki', 'Tags');
     technical.addClass('cc-technical');
     technical.addClass('cc-destination-tools');
-    this.field(
+    let tags = this.tagStates.get(draft);
+    if (!tags || tags.value !== draft.tags) {
+      tags = new TagEditorState(draft.tags);
+      this.tagStates.set(draft, tags);
+    }
+    tags.render(
       technical,
-      'Tags',
-      draft.tags,
-      (v) =>
-        update(() => {
-          draft.tags = v;
-        }),
-      { hint: 'Separate tags with spaces. Use :: for nested tags.' },
+      (value) => {
+        if (value !== draft.tags)
+          update(() => {
+            draft.tags = value;
+          });
+      },
+      disabled,
     );
     const enabled: Record<string, boolean> = {
       Grammar: f.grammar,

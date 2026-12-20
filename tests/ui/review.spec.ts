@@ -83,6 +83,45 @@ test('compact sections retain all fields and context editing actions', async ({ 
   );
   expect((await context.boundingBox())!.height).toBeLessThanOrEqual(241);
 });
+
+test('tags become removable chips and overflow on one line in the sidebar', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await page.locator('body').evaluate((body) => body.classList.add('theme-dark'));
+  await page.locator('.cc-technical > summary').click();
+  const tags = page.getByRole('textbox', { name: 'Tags', exact: true });
+  const row = page.locator('.cc-tag-row');
+  await tags.fill('literature');
+  await tags.press('Space');
+  await tags.fill('books::horror');
+  await tags.press('Enter');
+  await tags.fill('Literature');
+  await tags.press('Space');
+  await expect(tags).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Remove literature', exact: true })).toHaveCount(1);
+  const remove = page.getByRole('button', { name: 'Remove books::horror', exact: true });
+  await remove.hover();
+  await expect(remove).toHaveCSS('background-color', 'rgb(75, 81, 72)');
+  await expect(remove).toHaveCSS('width', '24px');
+  await expect(remove).toHaveCSS('height', '24px');
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await expect(tags).toBeFocused();
+  await tags.fill('fiction archive revision draft-vocabulary ');
+  expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth && el.scrollLeft > 0)).toBe(
+    true,
+  );
+  const levels = await row
+    .locator('.cc-tag-chip')
+    .evaluateAll((chips) => new Set(chips.map((chip) => chip.getBoundingClientRect().top)).size);
+  expect(levels).toBe(1);
+  await tags.fill('last-tag');
+  await page.getByRole('button', { name: 'Add to Anki', exact: true }).click();
+  await expect(page.getByText('Two cards added to Anki.')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).contextCardsPreview.draft.tags)).toBe(
+    'context-cards literature fiction archive revision draft-vocabulary last-tag',
+  );
+});
 test('answer picker blocks only the sidebar and preserves the original context on cancel', async ({
   page,
 }) => {

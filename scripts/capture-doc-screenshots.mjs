@@ -23,6 +23,7 @@ try {
     await page.evaluate(() => {
       const { draft, host, view } = window.contextCardsPreview;
       host.deckNames = ['Default', 'English', 'English::Books', draft.deck, 'Grammar'];
+      draft.tags = 'context-cards literature';
       draft.wordFormation = '';
       draft.meaning =
         'To dismiss a warning or concern without taking it seriously. It suggests giving the issue little attention rather than carefully considering it.';
