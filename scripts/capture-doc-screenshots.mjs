@@ -47,9 +47,13 @@ try {
       view.render();
     });
     await page.screenshot({ path: 'docs/images/editor-fields.png' });
-    await page.locator('.cc-context-tools > summary').click();
-    await page.getByLabel('Context from your book', { exact: true }).scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Change answer: brushed off', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Choose the answer' }).waitFor();
     await page.screenshot({ path: 'docs/images/context-answer.png' });
+    await page
+      .getByRole('dialog', { name: 'Choose the answer' })
+      .getByRole('button', { name: 'Cancel' })
+      .click();
     await page.locator('[data-cc-section=explanation] > summary').click();
     await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
     await page.locator('.cc-examples').scrollIntoViewIfNeeded();

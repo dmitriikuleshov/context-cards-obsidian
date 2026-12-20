@@ -59,24 +59,61 @@ test('compact sections retain all fields and context editing actions', async ({ 
   await expect(page.getByLabel('Deck', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Deck', { exact: true })).toHaveValue('English::Books::Shared');
   await expect(page.getByLabel('Tags', { exact: true })).toHaveValue('reading');
-  await page.locator('.cc-context-tools > summary').click();
-  const context = page.getByLabel('Context from your book', { exact: true });
+  await page.getByRole('button', { name: 'Change answer: brushed off', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose the answer' });
+  const context = dialog.getByRole('textbox', { name: 'Context from your book' });
   await context.evaluate((node) => {
     const text = node as HTMLTextAreaElement;
     const start = text.value.indexOf('warning');
     text.focus();
     text.setSelectionRange(start, start + 7);
   });
-  await page.getByRole('button', { name: 'Use selection as answer', exact: true }).click();
-  await expect(page.locator('.cc-context-tools > summary')).toHaveText('Answer: warning');
+  await dialog.getByRole('button', { name: 'Set answer' }).click();
+  const highlight = page.getByRole('button', { name: 'Change answer: warning', exact: true });
+  await expect(highlight).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   await page.screenshot({ path: '.test-artifacts/compact-narrow.png', fullPage: true });
+  await highlight.click();
   await context.fill(
     'Mara brushed off the warning. ' + 'A long passage from the book. '.repeat(100),
   );
   expect((await context.boundingBox())!.height).toBeLessThanOrEqual(241);
+});
+test('answer picker blocks only the sidebar and preserves the original context on cancel', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto('/');
+  await page.locator('.book p').evaluate((book) => book.setAttribute('contenteditable', 'true'));
+  const highlight = page.getByRole('button', { name: 'Change answer: brushed off', exact: true });
+  await highlight.click();
+  const dialog = page.getByRole('dialog', { name: 'Choose the answer' });
+  const panel = (await page.locator('#panel').boundingBox())!;
+  const shade = (await page.locator('.cc-sidebar-overlay').boundingBox())!;
+  const bounds = (await dialog.boundingBox())!;
+  expect(shade.x).toBeGreaterThanOrEqual(panel.x);
+  expect(shade.x + shade.width).toBeLessThanOrEqual(panel.x + panel.width);
+  expect(bounds.x + bounds.width / 2).toBeCloseTo(shade.x + shade.width / 2, 0);
+  expect(bounds.y + bounds.height / 2).toBeCloseTo(shade.y + shade.height / 2, 0);
+  await expect(page.locator('.cc-panel')).toHaveAttribute('inert', '');
+  const context = dialog.getByRole('textbox');
+  expect(
+    await context.evaluate((input: HTMLTextAreaElement) =>
+      input.value.slice(input.selectionStart, input.selectionEnd),
+    ),
+  ).toBe('brushed off');
+  await context.press('ArrowRight');
+  await expect(dialog.getByRole('button', { name: 'Set answer' })).toBeDisabled();
+  await context.fill('An unsaved context edit.');
+  const book = page.locator('.book p');
+  await book.click();
+  await expect(book).toBeFocused();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(highlight).toBeFocused();
+  await expect(page.locator('.cc-context-passage')).not.toContainText('An unsaved context edit.');
 });
 for (const width of [320, 1000]) {
   test(`confirm, cancel and undo clearing an edited vocabulary draft (${width}px)`, async ({
@@ -101,7 +138,7 @@ for (const width of [320, 1000]) {
     await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
     expect(await picker.boundingBox()).toEqual(pickerBefore);
     const panel = (await page.locator('#panel').boundingBox())!;
-    const shade = (await page.locator('.cc-clear-overlay').boundingBox())!;
+    const shade = (await page.locator('.cc-sidebar-overlay').boundingBox())!;
     const bounds = (await confirm.boundingBox())!;
     expect(shade.x).toBeGreaterThanOrEqual(panel.x);
     expect(shade.x + shade.width).toBeLessThanOrEqual(panel.x + panel.width);

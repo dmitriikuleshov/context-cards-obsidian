@@ -1,7 +1,7 @@
 import { ItemView, Notice, setIcon, type WorkspaceLeaf } from 'obsidian';
 import type ContextCardsPlugin from './main';
 import { cardFields, type Draft } from './types';
-import { answerValid, contextHtml, htmlText, issues, updateContext, typedAnswer } from './text';
+import { answerValid, contextHtml, htmlText, issues, typedAnswer } from './text';
 import { visibleDraft } from './fields';
 import { CARD_CSS, examplesHtml } from './templates';
 import { enhanceSelects } from './select-menu';
@@ -21,13 +21,12 @@ export class ReviewView extends ItemView {
   private footer?: HTMLElement;
   private destination?: HTMLElement;
   private warning?: HTMLElement;
-  private answerChip?: HTMLElement;
   private sections = new Map<string, boolean>();
   private dropdownCleanup?: () => void;
   private deckSuggest?: DeckSuggest;
   private errorState?: { id: string; error: string; phase: Draft['phase'] };
   private exampleStates = new WeakMap<Draft, ExamplesEditorState>();
-  private clearOverlay?: HTMLElement;
+  private sidebarOverlay?: HTMLElement;
   constructor(
     leaf: WorkspaceLeaf,
     private plugin: ContextCardsPlugin,
@@ -47,12 +46,13 @@ export class ReviewView extends ItemView {
     this.render();
   }
   async onClose() {
-    this.closeClearDialog();
+    this.closeSidebarDialog();
     this.deckSuggest?.close();
     this.dropdownCleanup?.();
     this.previewObserver?.disconnect();
   }
   show(draft: Draft) {
+    if (draft.id !== this.currentId) this.closeSidebarDialog();
     this.currentId = draft.id;
     this.tab = 'edit';
     this.back = false;
@@ -61,76 +61,45 @@ export class ReviewView extends ItemView {
   active(): Draft | undefined {
     return this.plugin.drafts.find((v) => v.id === this.currentId) ?? this.plugin.drafts.at(-1);
   }
-  private closeClearDialog() {
-    if (!this.clearOverlay) return;
-    this.clearOverlay.remove();
-    this.clearOverlay = undefined;
+  private closeSidebarDialog() {
+    if (!this.sidebarOverlay) return;
+    this.sidebarOverlay.remove();
+    this.sidebarOverlay = undefined;
     this.contentEl.inert = false;
   }
-  private confirmClear() {
+  private openSidebarDialog(title: string, description: string, returnFocus: string) {
     const root = this.contentEl;
     const parent = root.parentElement;
     const win = root.ownerDocument.defaultView;
-    if (this.clearOverlay || !parent || !win) return;
-    const drafts = [...this.plugin.drafts];
-    const count = drafts.length;
-    const question =
-      count === 1 ? 'Clear this vocabulary draft?' : `Clear all ${count} vocabulary drafts?`;
+    if (this.sidebarOverlay || !parent || !win) return;
     this.deckSuggest?.close();
     // Keep the overlay outside the scrolling editor and its redraws.
-    const overlay = parent.createDiv({ cls: 'cc-clear-overlay' });
-    overlay.toggleClass('cc-clear-anchor', win.getComputedStyle(parent).position === 'static');
-    this.clearOverlay = overlay;
+    const overlay = parent.createDiv({ cls: 'cc-sidebar-overlay' });
+    overlay.toggleClass('cc-sidebar-anchor', win.getComputedStyle(parent).position === 'static');
+    this.sidebarOverlay = overlay;
     const dialog = overlay.createDiv({
-      cls: 'cc-clear-dialog',
+      cls: 'cc-sidebar-dialog',
       attr: { role: 'dialog', lang: 'en' },
     });
-    const heading = dialog.createEl('h2', { text: question });
-    const busy = drafts.some((draft) => draft.phase === 'generating');
-    const message = dialog.createEl('p', {
-      text:
-        (busy ? 'Generation will stop. ' : '') +
-        (count === 1
-          ? 'The draft and its edits will be removed. '
-          : 'The drafts and their edits will be removed. ') +
-        'Cards in Anki will stay.',
-    });
-    const label = `cc-clear-${crypto.randomUUID()}`;
+    const heading = dialog.createEl('h2', { text: title });
+    const message = dialog.createEl('p', { text: description });
+    const label = `cc-dialog-${crypto.randomUUID()}`;
     heading.id = label;
     message.id = `${label}-description`;
     dialog.setAttribute('aria-labelledby', heading.id);
     dialog.setAttribute('aria-describedby', message.id);
-    const actions = dialog.createDiv({ cls: 'cc-clear-actions' });
     const focusTrigger = () =>
-      root.querySelector<HTMLButtonElement>('.cc-clear-drafts')?.focus({ preventScroll: true });
-    const cancel = this.button(actions, 'Cancel', () => {
-      this.closeClearDialog();
+      root.querySelector<HTMLButtonElement>(returnFocus)?.focus({ preventScroll: true });
+    const cancel = () => {
+      if (this.sidebarOverlay !== overlay) return;
+      this.closeSidebarDialog();
       focusTrigger();
-    });
-    this.button(
-      actions,
-      count === 1 ? 'Clear draft' : `Clear ${count} drafts`,
-      () => {
-        if (this.clearOverlay !== overlay) return;
-        this.closeClearDialog();
-        // A capture can finish in the background while this dialog is open.
-        if (
-          count !== this.plugin.drafts.length ||
-          drafts.some((d, i) => this.plugin.drafts[i] !== d)
-        ) {
-          focusTrigger();
-          return;
-        }
-        void this.plugin.clearDrafts();
-        root.querySelector<HTMLButtonElement>('.cc-clear-result button')?.focus();
-      },
-      'cc-clear-accept',
-    );
+    };
     dialog.addEventListener('keydown', (event) => {
       event.stopPropagation();
       if (event.key === 'Escape') {
         event.preventDefault();
-        cancel.click();
+        cancel();
       }
     });
     overlay.addEventListener('mousedown', (event) => {
@@ -145,7 +114,134 @@ export class ReviewView extends ItemView {
       { passive: false },
     );
     root.inert = true;
-    cancel.focus({ preventScroll: true });
+    return { overlay, dialog, cancel, focusTrigger };
+  }
+  private confirmClear() {
+    const drafts = [...this.plugin.drafts];
+    const count = drafts.length;
+    const question =
+      count === 1 ? 'Clear this vocabulary draft?' : `Clear all ${count} vocabulary drafts?`;
+    const busy = drafts.some((draft) => draft.phase === 'generating');
+    const removed =
+      count === 1
+        ? 'The draft and its edits will be removed.'
+        : 'The drafts and their edits will be removed.';
+    const modal = this.openSidebarDialog(
+      question,
+      (busy ? 'Generation will stop. ' : '') + removed + ' Cards in Anki will stay.',
+      '.cc-clear-drafts',
+    );
+    if (!modal) return;
+    const { dialog, overlay, cancel, focusTrigger } = modal;
+    const actions = dialog.createDiv({ cls: 'cc-sidebar-actions' });
+    this.button(actions, 'Cancel', cancel).focus({ preventScroll: true });
+    this.button(
+      actions,
+      count === 1 ? 'Clear draft' : `Clear ${count} drafts`,
+      () => {
+        if (this.sidebarOverlay !== overlay) return;
+        this.closeSidebarDialog();
+        if (
+          count !== this.plugin.drafts.length ||
+          drafts.some((d, i) => this.plugin.drafts[i] !== d)
+        ) {
+          focusTrigger();
+          return;
+        }
+        void this.plugin.clearDrafts();
+        this.contentEl.querySelector<HTMLButtonElement>('.cc-clear-result button')?.focus();
+      },
+      'cc-clear-accept',
+    );
+  }
+  private chooseAnswer(draft: Draft) {
+    const initial = { context: draft.context, answer: draft.answer, start: draft.answerStart };
+    const modal = this.openSidebarDialog(
+      'Choose the answer',
+      'Highlight the word or phrase the card should ask for.',
+      '.cc-answer-trigger',
+    );
+    if (!modal) return;
+    const { dialog, overlay, cancel, focusTrigger } = modal;
+    dialog.addClass('cc-answer-dialog');
+    const input = dialog.createEl('textarea', {
+      cls: 'cc-answer-text',
+      attr: { 'aria-label': 'Context from your book', rows: '5' },
+    });
+    input.value = initial.context;
+    const displayedContext = input.value;
+    input.spellcheck = false;
+    const row = dialog.createDiv({ cls: 'cc-answer-selection' });
+    row.createSpan({ text: 'Answer' });
+    const chosen = row.createEl('strong', { attr: { 'aria-live': 'polite' } });
+    const actions = dialog.createDiv({ cls: 'cc-sidebar-actions' });
+    this.button(actions, 'Cancel', cancel);
+    const selection = () => {
+      const selected = input.value.slice(input.selectionStart, input.selectionEnd);
+      return {
+        answer: selected.trim(),
+        start: input.selectionStart + selected.length - selected.trimStart().length,
+      };
+    };
+    const save = this.button(
+      actions,
+      'Set answer',
+      () => {
+        if (this.sidebarOverlay !== overlay) return;
+        const selected = selection();
+        if (!/[\p{L}\p{N}]/u.test(selected.answer)) return;
+        if (
+          this.active() !== draft ||
+          draft.phase === 'saved' ||
+          draft.phase === 'sending' ||
+          draft.context !== initial.context ||
+          draft.answer !== initial.answer ||
+          draft.answerStart !== initial.start
+        ) {
+          cancel();
+          new Notice('This draft changed. Open the answer picker again.');
+          return;
+        }
+        const context = input.value === displayedContext ? initial.context : input.value;
+        const sourceOffset = (offset: number) => {
+          // Keep the original line endings when the user only selects an answer.
+          for (const pair of context.matchAll(/\r\n/g)) {
+            if (pair.index >= offset) break;
+            offset++;
+          }
+          return offset;
+        };
+        const start = sourceOffset(selected.start);
+        const answer = context.slice(start, sourceOffset(selected.start + selected.answer.length));
+        this.closeSidebarDialog();
+        if (context !== draft.context || answer !== draft.answer || start !== draft.answerStart) {
+          draft.context = context;
+          draft.answer = answer;
+          draft.answerStart = start;
+          this.changed(draft);
+          this.render();
+        }
+        if (this.contentEl.querySelector('.cc-answer-trigger')) focusTrigger();
+        else this.contentEl.querySelector<HTMLButtonElement>('.cc-tabs .is-active')?.focus();
+      },
+      'cc-answer-accept',
+    );
+    const showSelection = () => {
+      const { answer } = selection();
+      const valid = /[\p{L}\p{N}]/u.test(answer);
+      const text = valid ? typedAnswer(answer) : 'No text selected';
+      if (chosen.textContent !== text) chosen.textContent = text;
+      save.disabled = !valid;
+    };
+    for (const event of ['select', 'keyup', 'pointerup', 'input'])
+      input.addEventListener(event, showSelection);
+    input.focus({ preventScroll: true });
+    if (answerValid(draft)) {
+      // Textareas normalize CRLF to LF before reporting selection offsets.
+      const offset = (end: number) => initial.context.slice(0, end).replace(/\r\n?/g, '\n').length;
+      input.setSelectionRange(offset(initial.start), offset(initial.start + initial.answer.length));
+    }
+    showSelection();
   }
   private button(
     parent: HTMLElement,
@@ -164,7 +260,6 @@ export class ReviewView extends ItemView {
     draft.duplicates = undefined;
     draft.allowDuplicate = false;
     this.plugin.persist();
-    this.answerChip?.toggleClass('is-invalid', !answerValid(draft));
     this.refreshFooter(draft);
   }
   private field(
@@ -232,7 +327,6 @@ export class ReviewView extends ItemView {
         ? ([focused.selectionStart, focused.selectionEnd ?? focused.selectionStart] as const)
         : undefined;
     const scrollTop = root.scrollTop;
-    this.answerChip = undefined;
     this.destination = undefined;
     root.empty();
     root.addClass('cc-panel');
@@ -507,44 +601,8 @@ export class ReviewView extends ItemView {
       );
       fill.disabled = draft.phase === 'generating' || !draft.expression.trim();
     }
-    const context = this.field(
-      body,
-      'Context from your book',
-      draft.context,
-      (v) => update(() => updateContext(draft, v)),
-      { multiline: true, rows: 3 },
-    ) as HTMLTextAreaElement;
-    context.parentElement?.addClass('cc-context-field');
-    const tools = this.section(body, 'context', '');
-    tools.addClass('cc-context-tools');
-    const answer = tools.querySelector('summary')!;
-    answer.addClass('cc-answer-chip');
-    this.answerChip = answer;
-    answer.appendText('Answer: ');
-    answer.createEl('strong', { text: typedAnswer(draft.answer) });
-    if (!answerValid(draft)) {
-      answer.addClass('is-invalid');
-      tools.open = true;
-    }
-    const controls = tools.createDiv({ cls: 'cc-context-controls' });
-    this.button(controls, 'Use selection as answer', () => {
-      const start = context.selectionStart,
-        end = context.selectionEnd,
-        selected = context.value.slice(start, end);
-      if (!selected.trim()) {
-        new Notice('Highlight the word or expression inside the context field first.');
-        return;
-      }
-      draft.answer = selected.trim();
-      draft.answerStart = start + selected.length - selected.trimStart().length;
-      this.changed(draft);
-      this.render();
-    });
-    this.button(controls, 'More context', () => this.plugin.expandContext(draft));
-    const original = this.section(tools, 'original', 'Original selection');
-    original.addClass('cc-original');
-    original.createEl('blockquote', { text: draft.capture.selected });
-    original.createDiv({ cls: 'cc-muted', text: draft.capture.file });
+    const f = cardFields(this.plugin.settings);
+    if (f.context || (!disabled && !answerValid(draft))) this.renderContext(body, draft, disabled);
     const explanationSection = this.section(body, 'explanation', 'Explanation & usage notes');
     explanationSection.addClass('cc-teaching-section');
     this.field(
@@ -606,7 +664,6 @@ export class ReviewView extends ItemView {
       { hint: 'Separate tags with spaces. Use :: for nested tags.' },
     );
     this.button(technical, 'Refresh decks', () => this.plugin.refreshDecks());
-    const f = cardFields(this.plugin.settings);
     const enabled: Record<string, boolean> = {
       Grammar: f.grammar,
       'American IPA': f.ipa !== 'off',
@@ -614,7 +671,6 @@ export class ReviewView extends ItemView {
       'Meaning in this context': !!f.meaningSentences,
       'General meaning': !!f.generalMeaningSentences,
       'Word formation': f.wordFormation,
-      'Context from your book': f.context,
       Explanation: !!f.explanationSentences,
     };
     for (const label of Array.from(body.querySelectorAll('label'))) {
@@ -624,12 +680,52 @@ export class ReviewView extends ItemView {
     examples.hidden = !f.examples;
     if (!f.explanationSentences)
       explanationSection.querySelector('summary')!.textContent = 'Usage notes';
-    tools.hidden = !f.context;
     for (const button of Array.from(body.querySelectorAll('button')))
       if (button.textContent === 'Find base word') button.hidden = !f.wordFormation;
     if (disabled)
       for (const control of Array.from(body.querySelectorAll('input,textarea,button')))
         (control as HTMLInputElement).disabled = true;
+  }
+  private renderContext(body: HTMLElement, draft: Draft, readOnly: boolean) {
+    const section = body.createDiv({ cls: 'cc-context-field' });
+    section.createEl('h3', { text: 'Context from your book' });
+    const passage = section.createDiv({ cls: 'cc-context-passage' });
+    if (!answerValid(draft)) {
+      passage.textContent = draft.context;
+      if (!readOnly)
+        this.button(
+          section,
+          'Choose the answer',
+          () => this.chooseAnswer(draft),
+          'cc-answer-trigger',
+        );
+      return;
+    }
+    passage.appendText(draft.context.slice(0, draft.answerStart));
+    if (readOnly) {
+      passage.createEl('mark', { cls: 'cc-context-answer', text: draft.answer });
+    } else {
+      const answer = this.button(
+        passage,
+        '',
+        () => this.chooseAnswer(draft),
+        'cc-context-answer cc-answer-trigger',
+      );
+      answer.setAttribute('aria-label', `Change answer: ${typedAnswer(draft.answer)}`);
+      answer.setAttribute('aria-haspopup', 'dialog');
+      answer.createSpan({ text: draft.answer });
+      setIcon(
+        answer.createSpan({ cls: 'cc-answer-icon', attr: { 'aria-hidden': 'true' } }),
+        'pencil',
+      );
+    }
+    passage.appendText(draft.context.slice(draft.answerStart + draft.answer.length));
+    const highlight = passage.querySelector('.cc-context-answer');
+    if (highlight && passage.scrollHeight > passage.clientHeight) {
+      const bounds = passage.getBoundingClientRect();
+      const answer = highlight.getBoundingClientRect();
+      if (answer.bottom > bounds.bottom) passage.scrollTop = answer.top - bounds.top - 12;
+    }
   }
   private renderPreview(body: HTMLElement, draft: Draft) {
     const toolbar = body.createDiv({ cls: 'cc-preview-toolbar' });

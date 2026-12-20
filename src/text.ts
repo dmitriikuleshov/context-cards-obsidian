@@ -70,7 +70,7 @@ export function createDraft(capture: Capture, settings: Settings): Draft {
     settings.contextSize,
   );
   // Start with the selected sentence and its immediate neighbours. Long book excerpts
-  // make daily recall slow; the full captured surroundings remain available via More context.
+  // make daily recall slow.
   const sentences = Array.from(
     new Intl.Segmenter('en', { granularity: 'sentence' }).segment(context),
   );
@@ -192,7 +192,7 @@ export function issues(draft: Draft, settings?: Partial<Settings>): string[] {
   } else if (f.examples && draft.examples.some((v) => !v.trim()))
     result.push('Complete or remove unfinished usage examples.');
   if (!answerValid(draft))
-    result.push('Select the exact answer in the context, then click “Use selection as answer”.');
+    result.push('Select the exact answer in the context, then click “Set answer”.');
   if (!cleanDeck(draft.deck)) result.push('Choose an Anki deck.');
   return result;
 }

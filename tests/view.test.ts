@@ -47,7 +47,6 @@ function setup() {
     generateWordFormation: vi.fn(),
     discard: vi.fn(),
     clearDrafts: vi.fn(),
-    expandContext: vi.fn(),
     openSource: vi.fn(),
     openSettings: vi.fn(),
     openAnki: vi.fn(),
@@ -56,7 +55,7 @@ function setup() {
   view.show(draft);
   document.body.replaceChildren(view.contentEl);
   const click = (text: string) => {
-    const surface = document.querySelector('.cc-clear-dialog') ?? view.contentEl;
+    const surface = document.querySelector('.cc-sidebar-dialog') ?? view.contentEl;
     const button = Array.from(surface.querySelectorAll('button')).find(
       (e) => e.textContent === text || e.getAttribute('aria-label') === text,
     );
@@ -292,15 +291,15 @@ describe('editable review panel', () => {
     plugin.drafts = [{ ...draft, id: 'new' }];
     click('Clear draft');
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
-    expect(document.querySelector('.cc-clear-overlay')).toBeNull();
+    expect(document.querySelector('.cc-sidebar-overlay')).toBeNull();
   });
   it('removes the sidebar overlay and releases the editor when closing the vocabulary view', async () => {
     const { view, plugin, click } = setup();
     click('Clear drafts…');
-    expect(document.querySelector('.cc-clear-overlay')).toBeTruthy();
+    expect(document.querySelector('.cc-sidebar-overlay')).toBeTruthy();
     expect(view.contentEl.inert).toBe(true);
     await view.onClose();
-    expect(document.querySelector('.cc-clear-overlay')).toBeNull();
+    expect(document.querySelector('.cc-sidebar-overlay')).toBeNull();
     expect(view.contentEl.inert).toBe(false);
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
   });
@@ -355,14 +354,36 @@ describe('editable review panel', () => {
     click('Add to Anki');
     expect(plugin.approve).toHaveBeenCalledWith(draft);
   });
-  it('uses the actual highlighted range in the context editor as the answer', () => {
-    const { draft, field, click } = setup(),
-      context = field('Context from your book') as HTMLTextAreaElement;
-    const start = draft.context.indexOf('advice');
-    context.setSelectionRange(start, start + 6);
-    click('Use selection as answer');
+  it('sets the exact repeated occurrence selected in the answer dialog', () => {
+    const { draft, view, click } = setup();
+    draft.context += '\r\nThe advice was useful.';
+    view.render();
+    click('Change answer: brushed off');
+    const context = document.querySelector<HTMLTextAreaElement>('.cc-answer-text')!;
+    const selectionStart = context.value.lastIndexOf('advice');
+    context.setSelectionRange(selectionStart - 1, selectionStart + 6);
+    click('Set answer');
+    const start = draft.context.lastIndexOf('advice');
+    expect(draft.context).toContain('\r\nThe advice');
     expect(draft.answer).toBe('advice');
     expect(draft.answerStart).toBe(start);
+    const highlight = view.contentEl.querySelector('.cc-context-answer')!;
+    expect(highlight.previousSibling?.textContent).toBe(draft.context.slice(0, start));
+    expect(document.activeElement).toBe(highlight);
+  });
+  it('lets an older unaligned draft recover its answer with context display turned off', () => {
+    const { draft, plugin, view, click } = setup();
+    draft.answerStart = -1;
+    plugin.settings.fields.context = false;
+    view.render();
+    click('Choose the answer');
+    const context = document.querySelector<HTMLTextAreaElement>('.cc-answer-text')!;
+    const start = draft.context.indexOf('brushed off');
+    context.setSelectionRange(start, start + draft.answer.length);
+    context.dispatchEvent(new Event('select'));
+    click('Set answer');
+    expect(draft.answerStart).toBe(start);
+    expect(view.contentEl.querySelector('.cc-context-field')).toBeNull();
   });
   it('shows generation and approval actions only in the editor', () => {
     const { view, click } = setup();
@@ -407,14 +428,16 @@ describe('editable review panel', () => {
     expect(frame().getAttribute('sandbox')).toBe('allow-same-origin');
   });
   it('refuses a pending replacement after its source context is edited', () => {
-    const { view, draft, field, click } = setup();
+    const { view, draft, click } = setup();
     const original = draft.meaning;
     draft.pendingContent = { ...draft, meaning: 'Meaning from the previous source.' };
     draft.pendingSource = { context: draft.context, answer: draft.answer };
     view.render();
-    const context = field('Context from your book');
+    click('Change answer: brushed off');
+    const context = document.querySelector<HTMLTextAreaElement>('.cc-answer-text')!;
     context.value += ' A new sentence changes the passage.';
-    context.dispatchEvent(new Event('input'));
+    context.setSelectionRange(draft.answerStart, draft.answerStart + draft.answer.length);
+    click('Set answer');
     click('Apply new version');
     expect(draft.meaning).toBe(original);
     expect(draft.pendingContent).toBeUndefined();

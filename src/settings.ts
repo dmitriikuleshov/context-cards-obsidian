@@ -111,7 +111,7 @@ export class ContextSettings extends PluginSettingTab {
     new Setting(root)
       .setName('Context length')
       .setDesc(
-        'How much surrounding source text to include in a new draft. Start with Balanced. Increase it when the meaning needs more context; longer passages may take more time to process. You can also use More context in the editor.',
+        'How much surrounding source text to capture for a new draft. Start with Balanced. A longer capture uses a larger model window and may take more time to process.',
       )
       .addDropdown((dropdown) =>
         dropdown

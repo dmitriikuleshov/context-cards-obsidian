@@ -61,10 +61,10 @@
   width: 0;
   font-weight: 600;
 }
-:has(> .cc-clear-overlay.cc-clear-anchor) {
+:has(> .cc-sidebar-overlay.cc-sidebar-anchor) {
   position: relative;
 }
-.cc-clear-overlay {
+.cc-sidebar-overlay {
   position: absolute;
   inset: 0;
   z-index: 20;
@@ -73,7 +73,7 @@
   overflow: hidden;
   background: rgb(0 0 0 / 58%);
 }
-.cc-clear-dialog {
+.cc-sidebar-dialog {
   --cc-clear-danger: #a52c2c;
   box-sizing: border-box;
   width: min(390px, calc(100% - 32px));
@@ -88,24 +88,24 @@
   box-shadow: 0 16px 48px rgb(0 0 0 / 45%);
   font: 14px/1.45 var(--font-interface);
 }
-.theme-dark .cc-clear-dialog {
+.theme-dark .cc-sidebar-dialog {
   --cc-clear-danger: #ff9a97;
   background: #262626;
 }
-.cc-clear-dialog h2 {
+.cc-sidebar-dialog h2 {
   margin: 0;
   font-size: 17px;
   font-weight: 650;
   line-height: 1.35;
 }
-.cc-clear-dialog p {
+.cc-sidebar-dialog p {
   margin: 8px 0 0;
   color: var(--text-muted);
 }
 .cc-clear-result {
   padding: 12px 20px;
 }
-.cc-clear-actions,
+.cc-sidebar-actions,
 .cc-clear-result {
   display: flex;
   flex-wrap: wrap;
@@ -116,11 +116,11 @@
 .cc-clear-result {
   justify-content: space-between;
 }
-.cc-clear-actions {
+.cc-sidebar-actions {
   gap: 8px;
   margin-top: 20px;
 }
-.cc-clear-dialog .cc-clear-actions button,
+.cc-sidebar-dialog .cc-sidebar-actions button,
 .cc-panel .cc-clear-result button {
   padding: 6px 12px;
   font-size: 13px;
@@ -128,25 +128,25 @@
   border: 0;
   box-shadow: none;
 }
-.cc-clear-dialog .cc-clear-actions button {
+.cc-sidebar-dialog .cc-sidebar-actions button {
   min-height: 36px;
   height: auto;
   border-radius: 7px;
   background: var(--background-modifier-hover, color-mix(in srgb, var(--text-normal) 9%, transparent));
 }
-.cc-clear-dialog .cc-clear-actions button:hover {
+.cc-sidebar-dialog .cc-sidebar-actions button:hover {
   background: color-mix(in srgb, var(--text-normal) 14%, var(--background-primary));
   box-shadow: none;
 }
-.cc-clear-dialog .cc-clear-actions button:focus-visible {
+.cc-sidebar-dialog .cc-sidebar-actions button:focus-visible {
   outline: 2px solid #879d6b;
   outline-offset: 2px;
 }
-.cc-clear-dialog .cc-clear-actions button.cc-clear-accept {
+.cc-sidebar-dialog .cc-sidebar-actions button.cc-clear-accept {
   color: var(--cc-clear-danger);
   background: color-mix(in srgb, var(--cc-clear-danger) 12%, transparent);
 }
-.cc-clear-dialog .cc-clear-actions button.cc-clear-accept:hover {
+.cc-sidebar-dialog .cc-sidebar-actions button.cc-clear-accept:hover {
   background: color-mix(in srgb, var(--cc-clear-danger) 23%, transparent);
 }
 .cc-panel button.cc-clear-drafts {
@@ -294,36 +294,12 @@
   color: var(--text-muted);
   margin-top: 6px;
 }
-.cc-context-controls {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: -8px;
-}
-.cc-context-controls button {
-  font-size: 11px;
-  padding: 5px 9px;
-  height: auto;
-}
-.cc-answer-chip {
-  font-size: 11px;
-  line-height: 1.6;
-  margin: 10px 0 18px;
-  padding: 7px 10px;
-  border-left: 2px solid var(--cc-accent);
-  background: color-mix(in srgb, var(--cc-accent) 8%, transparent);
-  overflow-wrap: anywhere;
-}
-.cc-answer-chip.is-invalid {
-  border-color: var(--text-error);
-}
 .cc-technical {
   margin: 24px 0 18px;
   border-top: 1px solid var(--cc-line);
   padding-top: 13px;
 }
-.cc-technical summary,
-.cc-original summary {
+.cc-technical summary {
   cursor: pointer;
   font-size: 11px;
   font-weight: 600;
@@ -332,15 +308,6 @@
 }
 .cc-technical button {
   font-size: 11px;
-}
-.cc-original {
-  margin-top: 20px;
-}
-.cc-original blockquote {
-  margin: 0;
-  font-size: 13px;
-  padding: 9px 12px;
-  border-left: 2px solid var(--cc-accent);
 }
 .cc-footer {
   position: sticky;
@@ -1059,48 +1026,118 @@
   padding: 9px 11px;
 }
 .cc-context-field {
-  margin-bottom: 4px;
+  margin-bottom: 20px;
 }
-.cc-context-field textarea {
-  font-family: var(--font-text);
-  font-size: 15px;
-  min-height: 90px;
+.cc-context-field > h3 {
+  margin: 0 0 7px;
+  color: var(--text-muted);
+  font: 600 12px/1.5 var(--font-interface);
+}
+.cc-context-passage,
+.cc-answer-dialog .cc-answer-text {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--cc-line, var(--background-modifier-border));
+  border-radius: 7px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: 14px/1.7 var(--font-interface);
+  overflow-wrap: anywhere;
+}
+.cc-context-passage {
   max-height: 240px;
   overflow-y: auto;
-  background: var(--background-primary-alt);
+  white-space: pre-wrap;
 }
-.cc-context-tools {
-  margin: 0 0 20px;
-}
-.cc-context-tools > summary.cc-answer-chip {
-  font-size: 12px;
-  line-height: 1.7;
-  padding: 5px 0;
-  margin: 0;
-  background: none;
+.cc-context-passage .cc-context-answer {
+  display: inline;
+  height: auto;
+  padding: 1px 5px;
   border: 0;
-  color: var(--text-muted);
+  border-radius: 4px;
+  box-shadow: none;
+  background: #dce8cf;
+  color: #304327;
+  font: inherit;
+  font-weight: 650;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.theme-dark .cc-context-passage .cc-context-answer {
+  background: #35422e;
+  color: #c9dbb5;
+}
+.cc-context-passage button.cc-context-answer {
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-.cc-context-tools > summary strong {
-  font-weight: 500;
+.cc-context-passage button.cc-context-answer:hover {
+  background: #cbdcbb;
+  box-shadow: none;
+}
+.theme-dark .cc-context-passage button.cc-context-answer:hover {
+  background: #4a5b40;
+}
+.cc-answer-icon {
+  margin-left: 4px;
+}
+.cc-answer-icon svg {
+  width: 11px;
+  height: 11px;
+  vertical-align: baseline;
+}
+.cc-context-field > .cc-answer-trigger {
+  margin-top: 8px;
+}
+.cc-sidebar-dialog.cc-answer-dialog {
+  width: min(496px, calc(100% - 24px));
+  padding: 16px;
+}
+.cc-answer-dialog .cc-answer-text {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: 240px;
+  field-sizing: content;
+  margin-top: 12px;
+  overscroll-behavior: contain;
+  resize: none;
+}
+.cc-answer-text::selection {
+  background: #b4c797;
+  color: #141b10;
+}
+.cc-answer-dialog .cc-answer-text:focus-visible,
+.cc-context-passage button.cc-context-answer:focus-visible {
+  outline: 2px solid #879d6b;
+  outline-offset: 2px;
+}
+.cc-answer-selection {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.cc-answer-selection strong {
   color: var(--text-normal);
+  overflow-wrap: anywhere;
 }
-.cc-context-tools > summary.is-invalid {
-  color: var(--text-error);
+.cc-answer-dialog .cc-sidebar-actions {
+  margin-top: 14px;
 }
-.cc-context-controls {
-  margin: 8px 0 0;
+.cc-answer-dialog .cc-sidebar-actions button.cc-answer-accept {
+  background: #657b50;
+  color: #fff;
 }
-.cc-context-controls button {
-  font-size: 12px;
+.cc-answer-dialog .cc-sidebar-actions button.cc-answer-accept:hover:not(:disabled) {
+  background: #566a45;
 }
-.cc-original {
-  margin: 12px 0 6px;
-}
-.cc-original summary {
-  font-size: 12px;
-  margin-bottom: 8px;
+.cc-answer-dialog .cc-sidebar-actions button.cc-answer-accept:disabled {
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
 }
 /* Neutral examples, green field focus and release-themed export controls. */
 .cc-panel:not(.cc-writing-workflow) {

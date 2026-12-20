@@ -54,7 +54,6 @@ const host = {
   refreshDecks: () => {},
   openAnki: () => {},
   checkConnections: () => {},
-  expandContext: () => {},
   generateWordFormation: async (d: Draft) => {
     d.wordFormation = '';
     view.render();

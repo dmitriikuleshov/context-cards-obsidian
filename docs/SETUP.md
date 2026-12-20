@@ -255,13 +255,13 @@ All teaching fields are in English and can be edited. Fields disabled in setting
 
 ### Context and the expected answer
 
-![Expanded context tools: source text, Answer and Use selection as answer](images/context-answer.png)
+![The answer picker with a selected phrase in its source passage](images/context-answer.png)
 
 **Answer** is the exact source form required by Recall. For example, the dictionary entry can be `brush off`, while the expected answer is `brushed off`.
 
-If the answer is wrong, expand **Answer**, highlight the correct text inside the context field, then click **Use selection as answer**. It changes the expected answer to your selection. If you change the learning target, regenerate and review its teaching content too. **More context** expands the passage from the captured source snapshot.
+Click the highlighted answer in **Context from your book**. In the sidebar dialog, select the exact word or phrase and click **Set answer**. You can also edit the passage in this dialog. **Cancel** or **Esc** discards your changes. If you change the learning target, regenerate and review its teaching content too.
 
-Vocabulary context supports up to **12,000 characters**: choose **Extended · 12,000 characters** in Local model settings for a larger surrounding-text budget. New drafts still start with the selected sentence and its neighbours; use More context to expand them. Longer contexts use a larger model window and may take more time and memory. The writing selection limit remains 6,000 characters.
+New vocabulary drafts start with the selected sentence and its neighbours. Generation supports up to **12,000 characters** of vocabulary context. Choose **Extended · 12,000 characters** in Local Model settings for a larger capture budget. Longer passages use a larger model window and may take more time and memory. The writing selection limit is 6,000 characters.
 
 ### Explanation, examples, destination and actions
 
