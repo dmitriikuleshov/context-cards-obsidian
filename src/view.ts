@@ -19,6 +19,7 @@ export class ReviewView extends ItemView {
   private back = false;
   private previewFrame?: HTMLIFrameElement;
   private previewObserver?: ResizeObserver;
+  private previewAnimation?: Animation;
   private footer?: HTMLElement;
   private destination?: HTMLElement;
   private warning?: HTMLElement;
@@ -52,6 +53,7 @@ export class ReviewView extends ItemView {
     this.deckPicker?.close();
     this.dropdownCleanup?.();
     this.previewObserver?.disconnect();
+    this.cancelPreviewFlip();
   }
   show(draft: Draft) {
     if (draft.id !== this.currentId) this.closeSidebarDialog();
@@ -316,6 +318,7 @@ export class ReviewView extends ItemView {
     this.deckPicker = undefined;
     this.dropdownCleanup?.();
     this.previewObserver?.disconnect();
+    this.cancelPreviewFlip();
     this.previewFrame = undefined;
     const root = this.contentEl;
     for (const details of Array.from(
@@ -738,6 +741,7 @@ export class ReviewView extends ItemView {
     toolbar.setAttribute('role', 'group');
     toolbar.setAttribute('aria-label', 'Card type');
     const recognition = this.button(toolbar, 'Recognition', () => {
+      this.cancelPreviewFlip();
       this.direction = 'recognition';
       this.back = false;
       this.updatePreview(draft);
@@ -745,6 +749,7 @@ export class ReviewView extends ItemView {
     recognition.dataset.ccDirection = 'recognition';
     recognition.setAttribute('aria-label', 'Recognition');
     const recall = this.button(toolbar, 'Recall', () => {
+      this.cancelPreviewFlip();
       this.direction = 'recall';
       this.back = false;
       this.updatePreview(draft);
@@ -754,10 +759,7 @@ export class ReviewView extends ItemView {
     const card = body.createDiv({ cls: 'cc-preview-card' });
     const header = card.createDiv({ cls: 'cc-preview-card-header' });
     header.createSpan({ cls: 'cc-preview-side' });
-    this.button(header, 'Flip card', () => {
-      this.back = !this.back;
-      this.updatePreview(draft);
-    });
+    this.button(header, 'Flip card', () => void this.flipPreview(card, draft));
     const frame = card.createEl('iframe', {
       cls: 'cc-preview-frame',
       attr: { title: 'Anki card preview', sandbox: 'allow-same-origin' },
@@ -777,6 +779,54 @@ export class ReviewView extends ItemView {
     });
     frame.title = 'Anki card preview. Typed answers are compared during review in Anki.';
     this.updatePreview(draft);
+  }
+  private cancelPreviewFlip() {
+    this.previewAnimation?.cancel();
+    this.previewAnimation = undefined;
+  }
+  private async flipPreview(card: HTMLElement, draft: Draft) {
+    if (this.previewAnimation) return;
+    const showOtherSide = () => {
+      this.back = !this.back;
+      this.updatePreview(draft);
+    };
+    if (
+      !this.previewFrame?.classList.contains('is-ready') ||
+      typeof card.animate !== 'function' ||
+      card.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      showOtherSide();
+      return;
+    }
+
+    const angle = this.back ? 88 : -88;
+    const face = {
+      transform: 'perspective(1350px) rotateY(0deg) scale(1)',
+      boxShadow: 'inset 0 0 0 0 transparent',
+    };
+    const edge = {
+      transform: `perspective(1350px) rotateY(${angle}deg) scale(.97)`,
+      boxShadow: 'inset 0 0 0 2px var(--cc-accent)',
+    };
+    const turnAway = card.animate([face, edge], {
+      duration: 245,
+      easing: 'cubic-bezier(.45, .05, .75, .55)',
+      fill: 'forwards',
+    });
+    this.previewAnimation = turnAway;
+    await turnAway.finished.catch(() => undefined);
+    if (this.previewAnimation !== turnAway) return;
+
+    // Keep the loaded iframe and switch its contents while the card is edge-on.
+    showOtherSide();
+    const turnBack = card.animate(
+      [{ ...edge, transform: `perspective(1350px) rotateY(${-angle}deg) scale(.97)` }, face],
+      { duration: 295, easing: 'cubic-bezier(.15, .55, .28, 1)', fill: 'both' },
+    );
+    this.previewAnimation = turnBack;
+    turnAway.cancel();
+    await turnBack.finished.catch(() => undefined);
+    if (this.previewAnimation === turnBack) this.cancelPreviewFlip();
   }
   private updatePreview(draft: Draft) {
     if (!this.previewFrame) return;

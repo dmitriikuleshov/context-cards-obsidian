@@ -95,7 +95,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-No unreleased changes.
+- **Improved** — Vocabulary previews flip in 3D in both card modes. The preview switches sides instantly when reduced motion is enabled.
 
 ## Current maintenance state
 

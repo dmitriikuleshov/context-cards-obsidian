@@ -164,3 +164,58 @@ for (const dark of [true, false]) {
     expect(probe.bad).toEqual([]);
   });
 }
+
+test('a keyboard flip swaps sides at the turn and ignores extra clicks during it', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await expect(page.locator('iframe.is-ready')).toBeVisible();
+  const card = page.locator('.cc-preview-card');
+  const side = card.locator('.cc-preview-side');
+  const flip = card.getByRole('button', { name: 'Flip card', exact: true });
+  const width = (await card.boundingBox())!.width;
+  await flip.focus();
+  await page.keyboard.press('Enter');
+  await card.evaluate((element) => {
+    const turn = element.getAnimations()[0]!;
+    turn.pause();
+    turn.currentTime = 120;
+    const flip = element.querySelector('button')!;
+    flip.click();
+    flip.click();
+  });
+  await expect(side).toHaveText('Question');
+  expect((await card.boundingBox())!.width).toBeLessThan(width);
+  await card.evaluate((element) => element.getAnimations()[0]!.finish());
+  await expect(side).toHaveText('Answer');
+  await expect(flip).toBeFocused();
+  await expect.poll(() => card.evaluate((element) => element.getAnimations().length)).toBe(0);
+
+  await card.evaluate((element) => {
+    element.querySelector('button')!.click();
+    element.getAnimations()[0]!.pause();
+  });
+  await page.getByRole('button', { name: 'Recall', exact: true }).click();
+  await expect(side).toHaveText('Question');
+  await expect(
+    page.frameLocator('iframe').getByRole('textbox', { name: 'Your answer' }),
+  ).toBeVisible();
+  expect(await card.evaluate((element) => element.getAnimations().length)).toBe(0);
+});
+
+test('a preview flip switches sides immediately with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await expect(page.locator('iframe.is-ready')).toBeVisible();
+  const result = await page.locator('.cc-preview-card').evaluate((card) => {
+    card.querySelector('button')!.click();
+    return {
+      side: card.querySelector('.cc-preview-side')!.textContent,
+      animations: card.getAnimations().length,
+    };
+  });
+  expect(result).toEqual({ side: 'Answer', animations: 0 });
+});

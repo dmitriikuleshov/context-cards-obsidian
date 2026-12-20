@@ -840,6 +840,7 @@
   border-radius: 10px;
   overflow: hidden;
   background: #faf9f6;
+  transform-origin: center min(50%, 220px);
 }
 .theme-dark .cc-preview-card {
   background: #202420;
