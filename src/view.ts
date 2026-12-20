@@ -3,7 +3,8 @@ import type ContextCardsPlugin from './main';
 import { cardFields, type Draft } from './types';
 import { answerValid, contextHtml, htmlText, issues, typedAnswer } from './text';
 import { visibleDraft } from './fields';
-import { CARD_CSS, examplesHtml } from './templates';
+import { CARD_CSS } from './templates';
+import { PREVIEW_ANSWER_CSS, previewAnswer } from './preview-answer';
 import { enhanceSelects } from './select-menu';
 import { DeckPicker } from './deck-picker';
 import { TagEditorState } from './tag-editor';
@@ -830,38 +831,29 @@ export class ReviewView extends ItemView {
     if (side) side.textContent = this.back ? 'Answer' : 'Question';
     const flip = header?.querySelector('button');
     if (flip) flip.title = this.back ? 'Show question' : 'Show answer';
+    this.previewFrame.classList.toggle('is-answer', this.back);
     const original = draft;
     draft = visibleDraft(draft, this.plugin.settings);
-    const list = (values: string[]) =>
-      `<ul>${values
-        .filter(Boolean)
-        .map((v) => `<li>${htmlText(v)}</li>`)
-        .join('')}</ul>`;
     let html = '';
-    if (this.direction === 'recognition')
+    if (this.back)
+      html = previewAnswer(
+        draft,
+        this.direction === 'recognition' ? draft.expression : typedAnswer(draft.answer),
+      );
+    else if (this.direction === 'recognition')
       html =
         `<div class="cc-eyebrow">Recall the meaning used in the source</div><div class="cc-expression">${htmlText(draft.expression)}</div>` +
-        (this.back
-          ? draft.context
-            ? `<div class="cc-context">${contextHtml(draft)}</div>`
-            : ''
-          : draft.context
-            ? `<details class="cc-details"><summary>Show context</summary><div>${contextHtml(draft)}</div></details>`
-            : '');
+        (draft.context
+          ? `<details class="cc-details"><summary>Show context</summary><div>${contextHtml(draft)}</div></details>`
+          : '');
     else
       html =
         `<div class="cc-eyebrow">Restore the original word or expression</div><div class="cc-context">${contextHtml(original, true)}</div>` +
-        (this.back
-          ? `<div class="cc-expression">${htmlText(typedAnswer(draft.answer))}</div>`
-          : ` ${draft.meaning ? `<details class="cc-details"><summary>Show definition</summary><div>${htmlText(draft.meaning)}</div></details>` : ''}<input id="typeans" aria-label="Your answer" placeholder="Type the missing expression" autocomplete="off">`);
-    if (this.back)
-      html +=
-        `<div class="cc-notes">${[draft.partOfSpeech, draft.americanIpa].filter(Boolean).map(htmlText).join(' · ')}</div>` +
-        `<hr id="answer">${draft.meaning ? `<div class="cc-label">Meaning in this context</div><div class="cc-meaning">${htmlText(draft.meaning)}</div>` : ''}${draft.generalMeaning ? `<div class="cc-label">General meaning</div><div>${htmlText(draft.generalMeaning)}</div>` : ''}${draft.wordFormation ? `<div class="cc-label">Word formation</div><div>${htmlText(draft.wordFormation)}</div>` : ''}${draft.explanation ? `<div class="cc-label">Explanation</div><div>${htmlText(draft.explanation)}</div>` : ''}${draft.examples.length ? `<div class="cc-label">Usage examples</div>${examplesHtml(draft)}` : ''}${draft.notes.length ? `<div class="cc-label">Usage notes</div>${list(draft.notes)}` : ''}`;
-    const bodyClass = this.contentEl.ownerDocument.body.classList.contains('theme-dark')
-      ? 'card nightMode'
-      : 'card';
-    const dark = bodyClass.includes('nightMode');
+        `${draft.meaning ? `<details class="cc-details"><summary>Show definition</summary><div>${htmlText(draft.meaning)}</div></details>` : ''}<input id="typeans" aria-label="Your answer" placeholder="Type the missing expression" autocomplete="off">`;
+    const dark = this.contentEl.ownerDocument.body.classList.contains('theme-dark');
+    const bodyClass = ['card', dark && 'nightMode', this.back && 'cc-preview-answer']
+      .filter(Boolean)
+      .join(' ');
     const background = dark ? '#202420' : '#faf9f6';
     const document = this.previewFrame.contentDocument;
     const card = document?.querySelector<HTMLElement>('.cc-card');
@@ -875,7 +867,7 @@ export class ReviewView extends ItemView {
       return;
     }
     this.previewFrame.classList.remove('is-ready');
-    this.previewFrame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"><style>${CARD_CSS}html{background:${background};color-scheme:${dark ? 'dark' : 'light'}}body{margin:0;padding:20px}input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cdd5c5;border-radius:6px;font:inherit}</style></head><body class="${bodyClass}"><div class="cc-card">${html}</div></body></html>`;
+    this.previewFrame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"><style>${CARD_CSS}${PREVIEW_ANSWER_CSS}html{background:${background};color-scheme:${dark ? 'dark' : 'light'}}body{margin:0;padding:20px}input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cdd5c5;border-radius:6px;font:inherit}</style></head><body class="${bodyClass}"><div class="cc-card">${html}</div></body></html>`;
   }
   private refreshFooter(draft: Draft) {
     if (this.warning) {

@@ -882,6 +882,9 @@
 .cc-preview-frame.is-ready {
   visibility: visible;
 }
+.cc-preview-frame.is-answer {
+  min-height: 0;
+}
 .cc-empty {
   padding: 45px 27px;
   text-align: center;

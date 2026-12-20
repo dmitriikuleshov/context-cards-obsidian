@@ -303,9 +303,9 @@ The preview input demonstrates the exercise. Actual typed-answer comparison happ
 
 ### Preview: the answer
 
-![Card back: source answer, metadata, definitions and explanation](images/card-back.png)
+![Compact card back: answer, pronunciation, contextual meaning and expandable sections](images/card-back.png)
 
-Use the rounded **Edit draft / Preview cards** switch to choose between editing and card previews. The selected view is highlighted. **Flip card** switches between question and answer. Enabled teaching fields appear on the back. Preview has no generation/export footer: return to **Edit draft** to regenerate or add the note.
+Use **Flip card** to see the answer, pronunciation and contextual meaning. Open **Book excerpt** for the full passage, **Word details** for definitions and notes, or **Usage examples** for example sentences. Return to **Edit draft** to regenerate or add the note.
 
 ### Settings that change the panel
 

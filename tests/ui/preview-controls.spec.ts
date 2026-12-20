@@ -81,6 +81,20 @@ for (const width of [340, 1000]) {
       await expect(frame.locator('.cc-expression')).toHaveText('brushed off');
       await expect(flip).toBeFocused();
       await expect(recall).toHaveAttribute('aria-pressed', 'true');
+      await expect(frame.locator('.cc-meaning')).toBeVisible();
+      await expect(frame.locator('.cc-meaning')).toHaveCSS('font-size', '17px');
+      await expect(frame.locator('.cc-answer-section[open]')).toHaveCount(0);
+      await expect(frame.locator('.cc-gap')).toHaveCount(0);
+      await card.screenshot({
+        path: `.test-artifacts/preview-answer-${width}-${dark ? 'dark' : 'light'}.png`,
+      });
+      await frame.getByText('Book excerpt', { exact: true }).click();
+      await expect(frame.locator('.cc-context mark')).toHaveText('brushed off');
+      await expect(frame.locator('.cc-context mark')).toBeVisible();
+      await expect(frame.locator('.cc-context')).toHaveCSS('font-size', '16px');
+      expect(
+        await frame.locator('body').evaluate((body) => body.scrollWidth <= body.clientWidth),
+      ).toBe(true);
       await recognition.click();
       await expect(card.locator('.cc-preview-side')).toHaveText('Question');
       await expect(recognition).toHaveAttribute('aria-pressed', 'true');

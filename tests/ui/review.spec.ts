@@ -318,6 +318,8 @@ test('review, edit and both expandable hints work in a real browser', async ({ p
   await card.getByRole('textbox', { name: 'Your answer', exact: true }).fill('brushed off');
   await page.getByRole('button', { name: 'Flip card', exact: true }).click();
   await expect(card.locator('.cc-expression')).toHaveText('brushed off');
+  await expect(card.getByText('Mara dismissed the warning.', { exact: true })).toBeHidden();
+  await card.getByText('Word details', { exact: true }).click();
   await expect(card.getByText('Mara dismissed the warning.', { exact: true })).toBeVisible();
   await page.screenshot({ path: '.test-artifacts/recall-preview.png', fullPage: true });
   await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
@@ -371,6 +373,7 @@ test('grouped examples stay editable and appear on the card back', async ({ page
   await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
   await page.getByRole('button', { name: 'Flip card', exact: true }).click();
   const card = page.frameLocator('iframe');
+  await card.getByText('Usage examples', { exact: true }).click();
   await expect(card.getByText('Remove dust or dirt', { exact: true })).toBeVisible();
   await expect(card.getByText('She brushed off the dirt.', { exact: true })).toBeVisible();
 });
@@ -434,7 +437,9 @@ for (const width of [320, 440]) {
     await first.fill(labels[0]!);
     await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
     await page.getByRole('button', { name: 'Flip card', exact: true }).click();
-    await expect(page.frameLocator('iframe').getByText(labels[0]!, { exact: true })).toBeVisible();
+    const card = page.frameLocator('iframe');
+    await card.getByText('Usage examples', { exact: true }).click();
+    await expect(card.getByText(labels[0]!, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
     await page.evaluate(() => {
       const { draft, view } = (window as any).contextCardsPreview;
@@ -486,6 +491,7 @@ test('disabled fields disappear from editor and preview while recall keeps its g
   await page.getByRole('button', { name: 'Flip card', exact: true }).click();
   await expect(card.getByText('Explanation', { exact: true })).toHaveCount(0);
   await expect(card.getByText('Usage examples', { exact: true })).toHaveCount(0);
+  await expect(card.getByText('Book excerpt', { exact: true })).toHaveCount(0);
 });
 
 test('opening teaching sections reveals their content above the footer', async ({ page }) => {

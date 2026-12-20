@@ -100,8 +100,15 @@ try {
       .frameLocator('iframe')
       .getByText('Meaning in this context', { exact: true })
       .waitFor();
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: 'docs/images/card-back.png' });
+    const previewCard = page.locator('.cc-preview-card');
+    await previewCard.evaluate((card) =>
+      Promise.all(card.getAnimations().map((animation) => animation.finished)),
+    );
+    const back = await previewCard.boundingBox();
+    await page.screenshot({
+      path: 'docs/images/card-back.png',
+      clip: { x: 0, y: 0, width: 680, height: Math.ceil(back.y + back.height) + 18 },
+    });
     await page.setViewportSize({ width: 680, height: 800 });
     await page.goto('http://127.0.0.1:4180/?writing=1');
     await page.getByLabel('Writing review', { exact: true }).waitFor();
