@@ -27,7 +27,7 @@ export class ReviewView extends ItemView {
   private deckSuggest?: DeckSuggest;
   private errorState?: { id: string; error: string; phase: Draft['phase'] };
   private exampleStates = new WeakMap<Draft, ExamplesEditorState>();
-  private clearDialog?: HTMLDialogElement;
+  private clearOverlay?: HTMLElement;
   constructor(
     leaf: WorkspaceLeaf,
     private plugin: ContextCardsPlugin,
@@ -62,23 +62,29 @@ export class ReviewView extends ItemView {
     return this.plugin.drafts.find((v) => v.id === this.currentId) ?? this.plugin.drafts.at(-1);
   }
   private closeClearDialog() {
-    this.clearDialog?.close();
-    this.clearDialog?.remove();
-    this.clearDialog = undefined;
+    if (!this.clearOverlay) return;
+    this.clearOverlay.remove();
+    this.clearOverlay = undefined;
+    this.contentEl.inert = false;
   }
   private confirmClear() {
-    if (this.clearDialog) return;
+    const root = this.contentEl;
+    const parent = root.parentElement;
+    const win = root.ownerDocument.defaultView;
+    if (this.clearOverlay || !parent || !win) return;
     const drafts = [...this.plugin.drafts];
     const count = drafts.length;
     const question =
       count === 1 ? 'Clear this vocabulary draft?' : `Clear all ${count} vocabulary drafts?`;
-    const root = this.contentEl;
-    const dialog = root.ownerDocument.createElement('dialog');
-    dialog.className = 'cc-clear-dialog';
-    dialog.lang = 'en';
-    // Keep the dialog mounted when a generation redraws the editor behind it.
-    root.after(dialog);
-    this.clearDialog = dialog;
+    this.deckSuggest?.close();
+    // Keep the overlay outside the scrolling editor and its redraws.
+    const overlay = parent.createDiv({ cls: 'cc-clear-overlay' });
+    overlay.toggleClass('cc-clear-anchor', win.getComputedStyle(parent).position === 'static');
+    this.clearOverlay = overlay;
+    const dialog = overlay.createDiv({
+      cls: 'cc-clear-dialog',
+      attr: { role: 'dialog', lang: 'en' },
+    });
     const heading = dialog.createEl('h2', { text: question });
     const busy = drafts.some((draft) => draft.phase === 'generating');
     const message = dialog.createEl('p', {
@@ -101,12 +107,11 @@ export class ReviewView extends ItemView {
       this.closeClearDialog();
       focusTrigger();
     });
-    cancel.autofocus = true;
     this.button(
       actions,
       count === 1 ? 'Clear draft' : `Clear ${count} drafts`,
       () => {
-        if (this.clearDialog !== dialog) return;
+        if (this.clearOverlay !== overlay) return;
         this.closeClearDialog();
         // A capture can finish in the background while this dialog is open.
         if (
@@ -121,19 +126,25 @@ export class ReviewView extends ItemView {
       },
       'cc-clear-accept',
     );
-    dialog.addEventListener('keydown', (event) => event.stopPropagation());
-    dialog.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      cancel.click();
+    dialog.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        cancel.click();
+      }
     });
-    dialog.addEventListener(
+    overlay.addEventListener('mousedown', (event) => {
+      // Keep focus on the current button when the user clicks the shade.
+      if (event.target === overlay) event.preventDefault();
+    });
+    overlay.addEventListener(
       'wheel',
       (event) => {
-        if (event.target === dialog) event.preventDefault();
+        if (event.target === overlay) event.preventDefault();
       },
       { passive: false },
     );
-    dialog.showModal();
+    root.inert = true;
     cancel.focus({ preventScroll: true });
   }
   private button(

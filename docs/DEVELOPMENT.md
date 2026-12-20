@@ -95,7 +95,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-- **Improved** — Vocabulary now asks for confirmation in a centered dialog that blocks interaction with the Obsidian window. Undo restores the previous list and edits until the next vocabulary draft or plugin reload. Cancelled generation stays stopped and existing Anki cards are unaffected.
+- **Improved** — Vocabulary now asks for confirmation inside the Context Cards sidebar. The book remains accessible. Undo restores the previous list and edits until the next vocabulary draft or plugin reload. Cancelled generation stays stopped and existing Anki cards are unaffected.
 
 ## Current maintenance state
 

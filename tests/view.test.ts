@@ -7,18 +7,7 @@ import { createDraft, issues } from '../src/text';
 import { restoreData } from '../src/storage';
 import { noteFields } from '../src/templates';
 import { installDomHelpers } from './dom';
-beforeAll(() => {
-  installDomHelpers();
-  // The browser suite verifies the native dialog's top layer and input blocking.
-  Object.assign(HTMLDialogElement.prototype, {
-    showModal(this: HTMLDialogElement) {
-      this.open = true;
-    },
-    close(this: HTMLDialogElement) {
-      this.open = false;
-    },
-  });
-});
+beforeAll(installDomHelpers);
 function setup() {
   const draft = createDraft(
     {
@@ -67,7 +56,7 @@ function setup() {
   view.show(draft);
   document.body.replaceChildren(view.contentEl);
   const click = (text: string) => {
-    const surface = document.querySelector('.cc-clear-dialog[open]') ?? view.contentEl;
+    const surface = document.querySelector('.cc-clear-dialog') ?? view.contentEl;
     const button = Array.from(surface.querySelectorAll('button')).find(
       (e) => e.textContent === text || e.getAttribute('aria-label') === text,
     );
@@ -303,14 +292,16 @@ describe('editable review panel', () => {
     plugin.drafts = [{ ...draft, id: 'new' }];
     click('Clear draft');
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
-    expect(document.querySelector('dialog')).toBeNull();
+    expect(document.querySelector('.cc-clear-overlay')).toBeNull();
   });
-  it('removes the modal when closing the vocabulary view', async () => {
+  it('removes the sidebar overlay and releases the editor when closing the vocabulary view', async () => {
     const { view, plugin, click } = setup();
     click('Clear drafts…');
-    expect(document.querySelector('dialog[open]')).toBeTruthy();
+    expect(document.querySelector('.cc-clear-overlay')).toBeTruthy();
+    expect(view.contentEl.inert).toBe(true);
     await view.onClose();
-    expect(document.querySelector('dialog')).toBeNull();
+    expect(document.querySelector('.cc-clear-overlay')).toBeNull();
+    expect(view.contentEl.inert).toBe(false);
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
   });
   it('clears the draft selector only after confirmation', () => {

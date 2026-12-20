@@ -232,7 +232,7 @@ Both modes share the **Context Cards** header, settings button and draft selecto
 
 The latest **four** drafts in each mode can be restored across restarts. The two lists are independent. Clearing either list keeps existing Anki notes.
 
-In Vocabulary, choose **Clear drafts…** to open a confirmation dialog with the draft count. The Obsidian window is inactive while the dialog is open. Use **Cancel** or **Esc** to keep your drafts. Confirming stops any pending generation. **Undo** restores your drafts and edits without restarting those requests. It stays available until you create a new vocabulary draft or reload the plugin. Clearing is disabled during Anki export.
+In Vocabulary, choose **Clear drafts…** to open a confirmation dialog with the draft count. The dialog blocks the Context Cards sidebar while the rest of Obsidian stays available. Use **Cancel** or press **Esc** while the dialog has focus to keep your drafts. Confirming stops any pending generation. **Undo** restores your drafts and edits without restarting those requests. It stays available until you create a new vocabulary draft or reload the plugin. Clearing is disabled during Anki export.
 
 ### Edit: the word and its meanings
 

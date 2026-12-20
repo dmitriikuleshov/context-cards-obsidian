@@ -61,31 +61,36 @@
   width: 0;
   font-weight: 600;
 }
+:has(> .cc-clear-overlay.cc-clear-anchor) {
+  position: relative;
+}
+.cc-clear-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgb(0 0 0 / 58%);
+}
 .cc-clear-dialog {
   --cc-clear-danger: #a52c2c;
-  position: fixed;
-  inset: 0;
   box-sizing: border-box;
   width: min(390px, calc(100% - 32px));
-  height: fit-content;
   max-height: calc(100% - 32px);
-  margin: auto;
   padding: 20px;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--background-modifier-border);
   border-radius: 12px;
-  background: var(--background-primary);
+  background: #faf9f6;
   color: var(--text-normal);
   box-shadow: 0 16px 48px rgb(0 0 0 / 45%);
   font: 14px/1.45 var(--font-interface);
 }
 .theme-dark .cc-clear-dialog {
   --cc-clear-danger: #ff9a97;
-  background: var(--background-primary-alt);
-}
-.cc-clear-dialog::backdrop {
-  background: rgb(0 0 0 / 58%);
+  background: #262626;
 }
 .cc-clear-dialog h2 {
   margin: 0;

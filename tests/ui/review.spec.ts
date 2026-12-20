@@ -84,6 +84,13 @@ for (const width of [320, 1000]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
+    if (width === 1000) {
+      await page.locator('.book').evaluate((book) => {
+        const search = document.createElement('input');
+        search.setAttribute('aria-label', 'Find in note');
+        book.prepend(search);
+      });
+    }
     const clear = page.getByRole('button', { name: 'Clear drafts…', exact: true });
     const field = page.getByLabel('Meaning in this context', { exact: true });
     await field.fill('My own meaning');
@@ -93,10 +100,16 @@ for (const width of [320, 1000]) {
     const confirm = page.getByRole('dialog', { name: 'Clear this vocabulary draft?' });
     await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
     expect(await picker.boundingBox()).toEqual(pickerBefore);
+    const panel = (await page.locator('#panel').boundingBox())!;
+    const shade = (await page.locator('.cc-clear-overlay').boundingBox())!;
     const bounds = (await confirm.boundingBox())!;
-    expect(bounds.x + bounds.width / 2).toBeCloseTo(width / 2, 0);
-    expect(bounds.y + bounds.height / 2).toBeCloseTo(400, 0);
-    expect(await confirm.evaluate((el) => el.matches(':modal'))).toBe(true);
+    expect(shade.x).toBeGreaterThanOrEqual(panel.x);
+    expect(shade.x + shade.width).toBeLessThanOrEqual(panel.x + panel.width);
+    expect(shade.y).toBe(panel.y);
+    expect(shade.height).toBe(panel.height);
+    expect(bounds.x + bounds.width / 2).toBeCloseTo(shade.x + shade.width / 2, 0);
+    expect(bounds.y + bounds.height / 2).toBeCloseTo(shade.y + shade.height / 2, 0);
+    await expect(page.locator('.cc-panel')).toHaveAttribute('inert', '');
     await page.screenshot({ path: `.test-artifacts/clear-confirm-${width}.png` });
     await page.keyboard.press('Tab');
     await expect(confirm.getByRole('button', { name: 'Clear draft', exact: true })).toBeFocused();
@@ -104,9 +117,18 @@ for (const width of [320, 1000]) {
     await page.mouse.click(pickerBefore!.x + 10, pickerBefore!.y + 10);
     await expect(confirm).toBeVisible();
     await expect(picker).toHaveAttribute('aria-expanded', 'false');
+    if (width === 1000) {
+      const outside = page.getByRole('textbox', { name: 'Find in note' });
+      await outside.click();
+      await page.keyboard.type('warning');
+      await expect(outside).toHaveValue('warning');
+      await expect(confirm).toBeVisible();
+      await confirm.getByRole('button', { name: 'Cancel' }).focus();
+    }
     await expect(confirm).toContainText('Cards in Anki will stay.');
     await page.keyboard.press('Escape');
     await expect(clear).toBeFocused();
+    await expect(page.locator('.cc-panel')).not.toHaveAttribute('inert', '');
     await clear.click();
     await confirm.getByRole('button', { name: 'Cancel' }).click();
     await expect(field).toHaveValue('My own meaning');
@@ -137,7 +159,7 @@ test('clearing during generation warns before stopping work and preserves the pr
   await page.goto('/');
   await page.addStyleTag({
     content:
-      ':root{--background-primary:#1f1f1f;--background-primary-alt:#262626;--background-secondary:#151515;--background-modifier-border:#383838;--text-normal:#ccc;--text-muted:#999}#panel{background:var(--background-primary)}input,textarea,button{background:#282828;border-color:#383838}',
+      ':root{--background-primary:transparent;--background-primary-alt:transparent;--background-secondary:#151515;--background-modifier-border:#383838;--text-normal:#ccc;--text-muted:#999}#panel{background:#1f1f1f}input,textarea,button{background:#282828;border-color:#383838}',
   });
   await page.evaluate(() => {
     document.body.classList.add('theme-dark');
@@ -149,6 +171,7 @@ test('clearing during generation warns before stopping work and preserves the pr
   await page.getByRole('button', { name: 'Clear drafts…' }).click();
   const prompt = page.getByRole('dialog', { name: 'Clear all 2 vocabulary drafts?' });
   await expect(prompt).toContainText('Generation will stop.');
+  await expect(prompt).toHaveCSS('background-color', 'rgb(38, 38, 38)');
   await expect(prompt.getByRole('button', { name: 'Clear 2 drafts' })).toBeEnabled();
   await page.screenshot({ path: '.test-artifacts/clear-preview-dark.png' });
   await page.evaluate(() => (window as any).contextCardsPreview.view.render());
