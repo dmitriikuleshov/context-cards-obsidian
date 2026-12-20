@@ -196,6 +196,94 @@ describe('vocabulary controller guards and failures', () => {
   });
 });
 describe('vocabulary persistence and export', () => {
+  it('undoes a clear once, restoring edits, draft order and saved Anki IDs without exporting', async () => {
+    const { plugin, d, flush } = pluginFixture();
+    const saved = draft({ phase: 'saved', noteId: 37 });
+    d.meaning = 'My edited meaning';
+    plugin.drafts.push(saved);
+    const before = structuredClone(plugin.drafts);
+    const add = vi.spyOn(Anki.prototype, 'add');
+    await plugin.clearDrafts();
+    expect(plugin.clearedDraftCount).toBe(2);
+    await plugin.undoClearDrafts();
+    await plugin.undoClearDrafts();
+    expect(plugin.clearedDraftCount).toBe(0);
+    expect(plugin.drafts).toEqual(before);
+    expect(flush).toHaveBeenCalledTimes(2);
+    expect(add).not.toHaveBeenCalled();
+  });
+  it('does not let an aborted request finish a new generation after Undo', async () => {
+    const { plugin, d } = pluginFixture();
+    const old = deferred<any>(),
+      next = deferred<any>();
+    const api = vi
+      .spyOn(Ollama.prototype, 'generate')
+      .mockReturnValueOnce(old.promise)
+      .mockReturnValueOnce(next.promise);
+    const first = plugin.generate(d);
+    await plugin.clearDrafts();
+    expect(api.mock.calls[0]![2].aborted).toBe(true);
+    await plugin.undoClearDrafts();
+    expect(d.phase).toBe('editing');
+    expect(api).toHaveBeenCalledOnce();
+    const second = plugin.generate(d);
+    old.resolve({ content: content({ meaning: 'stale' }), seconds: 2 });
+    await first;
+    expect(d.phase).toBe('generating');
+    expect(d.pendingContent).toBeUndefined();
+    await plugin.generate(d);
+    expect(api).toHaveBeenCalledTimes(2);
+    next.resolve({ content: content({ meaning: 'fresh' }), seconds: 3 });
+    await second;
+    expect(d.pendingContent?.meaning).toBe('fresh');
+    expect(d.phase).toBe('editing');
+  });
+  it('saves a rapid Undo after the empty list without persisting an undo history', async () => {
+    const { plugin, d, flush } = pluginFixture();
+    flush.mockRestore();
+    const disk = deferred<void>();
+    const save = vi.spyOn(plugin, 'saveData').mockReturnValueOnce(disk.promise);
+    d.meaning = 'Edited just before clearing';
+    const clearing = plugin.clearDrafts();
+    const undoing = plugin.undoClearDrafts();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save.mock.calls[0]![0]).toEqual({
+      settings: plugin.settings,
+      drafts: [],
+      writingSessions: [],
+    });
+    disk.resolve();
+    await Promise.all([clearing, undoing]);
+    expect(save.mock.calls[1]![0]).toMatchObject({ drafts: [d] });
+  });
+  it('forgets Undo when capturing a new word and never overwrites newer drafts', async () => {
+    const { plugin } = pluginFixture();
+    vi.spyOn(plugin, 'openPanel').mockResolvedValue({ show: vi.fn() } as any);
+    vi.spyOn(plugin, 'generate').mockResolvedValue();
+    await plugin.clearDrafts();
+    await plugin.capture(capture());
+    const fresh = plugin.drafts[0]!;
+    expect(plugin.clearedDraftCount).toBe(0);
+    await plugin.undoClearDrafts();
+    expect(plugin.drafts).toEqual([fresh]);
+    plugin.discard(fresh);
+    await plugin.undoClearDrafts();
+    expect(plugin.drafts).toEqual([]);
+  });
+  it('does not silently restart a capture awaiting the panel when cleared and restored', async () => {
+    const { plugin } = pluginFixture();
+    plugin.drafts = [];
+    const panel = deferred<any>();
+    vi.spyOn(plugin, 'openPanel').mockReturnValue(panel.promise);
+    const generate = vi.spyOn(plugin, 'generate').mockResolvedValue();
+    const pending = plugin.capture(capture());
+    await plugin.clearDrafts();
+    await plugin.undoClearDrafts();
+    panel.resolve({ show: vi.fn() });
+    await pending;
+    expect(plugin.drafts).toHaveLength(1);
+    expect(generate).not.toHaveBeenCalled();
+  });
   it('keeps the exporting draft visible when clear is requested and allows clearing afterwards', async () => {
     const { plugin, d, flush } = pluginFixture(),
       work = deferred<number>();

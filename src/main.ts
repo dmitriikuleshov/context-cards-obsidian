@@ -25,6 +25,11 @@ import {
 export default class ContextCardsPlugin extends Plugin {
   settings: Settings = structuredClone(DEFAULTS);
   drafts: Draft[] = [];
+  // One undo batch, kept in memory only until the next vocabulary capture.
+  private clearedDrafts: Draft[] = [];
+  get clearedDraftCount() {
+    return this.clearedDrafts.length;
+  }
   deckNames: string[] = [];
   writing = new WritingController(this);
   private chatgptAccount?: ChatGPTAccount;
@@ -358,11 +363,12 @@ export default class ContextCardsPlugin extends Plugin {
         const [old] = this.drafts.splice(index, 1);
         this.cancel(old!);
       }
+      this.clearedDrafts = [];
       this.drafts.push(draft);
       this.persist();
     }
     const view = await this.openPanel();
-    if (!this.drafts.includes(draft)) return;
+    if (epoch !== this.captureEpoch || !this.drafts.includes(draft)) return;
     view.show(draft);
     if (!same) void this.generate(draft);
   }
@@ -418,10 +424,7 @@ export default class ContextCardsPlugin extends Plugin {
       if (!controller.signal.aborted)
         draft.error = error instanceof Error ? error.message : String(error);
     } finally {
-      this.jobs.delete(draft.id);
-      draft.phase = 'editing';
-      this.persist();
-      this.refresh();
+      this.finishGeneration(draft, controller);
     }
   }
   async generateGeneralMeaning(draft: Draft) {
@@ -460,10 +463,7 @@ export default class ContextCardsPlugin extends Plugin {
       if (!controller.signal.aborted)
         draft.error = error instanceof Error ? error.message : String(error);
     } finally {
-      this.jobs.delete(draft.id);
-      draft.phase = 'editing';
-      this.persist();
-      this.refresh();
+      this.finishGeneration(draft, controller);
     }
   }
   async generateWordFormation(draft: Draft) {
@@ -502,30 +502,50 @@ export default class ContextCardsPlugin extends Plugin {
       if (!controller.signal.aborted)
         draft.error = error instanceof Error ? error.message : String(error);
     } finally {
-      this.jobs.delete(draft.id);
-      draft.phase = 'editing';
-      this.persist();
-      this.refresh();
+      this.finishGeneration(draft, controller);
     }
+  }
+  private finishGeneration(draft: Draft, controller: AbortController) {
+    // Undo may already have restored this draft and started a new request.
+    if (this.jobs.get(draft.id) !== controller) return;
+    this.jobs.delete(draft.id);
+    draft.phase = 'editing';
+    this.persist();
+    this.refresh();
   }
   cancel(draft: Draft) {
     this.jobs.get(draft.id)?.abort();
   }
   async clearDrafts() {
+    if (this.unloaded) return;
     if (this.drafts.some((d) => d.phase === 'sending')) {
       new Notice('Wait for the Anki export to finish before clearing drafts.');
       return;
     }
     this.captureEpoch++;
+    if (!this.drafts.length) return;
     for (const controller of this.jobs.values()) controller.abort();
+    this.jobs.clear();
+    this.clearedDrafts = this.drafts;
+    for (const draft of this.clearedDrafts)
+      if (draft.phase === 'generating') draft.phase = 'editing';
     this.drafts = [];
     this.lastCapture = null;
     this.hideFloating();
+    await this.saveDraftList();
+  }
+  async undoClearDrafts() {
+    if (this.unloaded || this.drafts.length || !this.clearedDrafts.length) return;
+    this.drafts = this.clearedDrafts;
+    this.clearedDrafts = [];
+    await this.saveDraftList();
+  }
+  private async saveDraftList() {
     this.refresh();
     try {
       await this.flush();
     } catch (error) {
-      new Notice(`Could not save the cleared draft list: ${String(error)}`);
+      new Notice(`Could not save the draft list: ${String(error)}`);
     }
   }
   discard(draft: Draft) {
@@ -706,6 +726,7 @@ export default class ContextCardsPlugin extends Plugin {
   }
   onunload() {
     this.unloaded = true;
+    this.clearedDrafts = [];
     this.chatgptAccount?.dispose();
     this.writing.stop();
     for (const controller of this.jobs.values()) controller.abort();

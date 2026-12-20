@@ -78,13 +78,74 @@ test('compact sections retain all fields and context editing actions', async ({ 
   );
   expect((await context.boundingBox())!.height).toBeLessThanOrEqual(241);
 });
-test('clears all drafts from the top of the panel', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Clear all drafts', exact: true }).click();
-  await expect(page.getByLabel('Choose a draft')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Keep the words worth keeping.' })).toBeVisible();
-});
+for (const width of [320, 704]) {
+  test(`confirm, cancel and undo clearing an edited vocabulary draft (${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const clear = page.getByRole('button', { name: 'Clear drafts…', exact: true });
+    const field = page.getByLabel('Meaning in this context', { exact: true });
+    await field.fill('My own meaning');
+    await clear.click();
+    const confirm = page.getByRole('group', { name: 'Clear this vocabulary draft?' });
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Choose a draft' })).toBeHidden();
+    await expect(confirm).toContainText('Cards in Anki will stay.');
+    await page.screenshot({ path: `.test-artifacts/clear-confirm-${width}.png` });
+    await page.keyboard.press('Escape');
+    await expect(clear).toBeFocused();
+    await clear.click();
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(field).toHaveValue('My own meaning');
+    await clear.click();
+    await confirm.getByRole('button', { name: 'Clear draft', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Keep the words worth keeping.' }),
+    ).toBeVisible();
+    await expect(page.getByText('1 draft cleared')).toBeVisible();
+    const undo = page.getByRole('button', { name: 'Undo', exact: true });
+    await expect(undo).toBeFocused();
+    await page.screenshot({ path: `.test-artifacts/clear-empty-${width}.png` });
+    await undo.click();
+    await expect(field).toHaveValue('My own meaning');
+    await expect(clear).toBeFocused();
+    await expect(undo).toHaveCount(0);
+    await page.screenshot({ path: `.test-artifacts/clear-restored-${width}.png` });
+    expect(await page.locator('.cc-panel').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+  });
+}
 
+test('clearing during generation warns before stopping work and preserves the preview on cancel', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  await page.addStyleTag({
+    content:
+      ':root{--background-primary:#1f1f1f;--background-secondary:#151515;--background-modifier-border:#383838;--text-normal:#ccc;--text-muted:#999}#panel{background:var(--background-primary)}input,textarea,button{background:#282828;border-color:#383838}',
+  });
+  await page.evaluate(() => {
+    document.body.classList.add('theme-dark');
+    const { host, draft, view } = (window as any).contextCardsPreview;
+    host.drafts.unshift({ ...structuredClone(draft), id: 'busy', phase: 'generating' });
+    view.render();
+  });
+  await page.getByRole('button', { name: 'Preview cards' }).click();
+  await page.getByRole('button', { name: 'Clear drafts…' }).click();
+  const prompt = page.getByRole('group', { name: 'Clear all 2 vocabulary drafts?' });
+  await expect(prompt).toContainText('Generation will stop.');
+  await expect(prompt.getByRole('button', { name: 'Clear 2 drafts' })).toBeEnabled();
+  await page.screenshot({ path: '.test-artifacts/clear-preview-dark.png' });
+  await prompt.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Preview cards' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.cc-draft-switcher option')).toHaveCount(2);
+});
 test('clear drafts stays disabled while another draft is being sent to Anki', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 850 });
   await page.goto('/');
@@ -93,7 +154,7 @@ test('clear drafts stays disabled while another draft is being sent to Anki', as
     host.drafts.unshift({ ...structuredClone(draft), id: 'export-in-progress', phase: 'sending' });
     view.render();
   });
-  const clear = page.getByRole('button', { name: 'Clear all drafts', exact: true });
+  const clear = page.getByRole('button', { name: 'Clear drafts…', exact: true });
   await expect(clear).toBeDisabled();
   await expect(clear).toHaveAttribute('title', /Wait for the Anki export/);
   await page.evaluate(() => {
@@ -104,7 +165,12 @@ test('clear drafts stays disabled while another draft is being sent to Anki', as
   });
   await expect(clear).toBeEnabled();
   await clear.click();
+  await page.getByRole('button', { name: 'Clear 2 drafts' }).click();
+  await expect(page.getByText('2 drafts cleared')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Keep the words worth keeping.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.cc-draft-switcher option')).toHaveCount(2);
+  await expect(page.getByLabel('Word or expression', { exact: true })).toBeEnabled();
 });
 test('review, edit and both expandable hints work in a real browser', async ({ page }) => {
   const errors: string[] = [];

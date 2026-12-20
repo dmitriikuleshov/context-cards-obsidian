@@ -21,7 +21,7 @@ for (const width of [390, 1000]) {
         page.getByRole('button', { name: 'Open Context Cards settings', exact: true }),
       ).toBeVisible();
       await expect(page.locator('.cc-draft-switcher > .cc-select-button')).toHaveCount(1);
-      await expect(page.locator('.cc-clear-drafts')).toHaveText('Clear all');
+      await expect(clear).toHaveText(mode === 'vocabulary' ? 'Clear drafts…' : 'Clear all');
       await expect(page.getByRole('button', { name: 'Open source', exact: true })).toHaveCount(0);
       if (mode === 'vocabulary') {
         await expect(page.locator('.cc-draft-switcher .cc-select-value')).toHaveText(
@@ -41,7 +41,10 @@ for (const width of [390, 1000]) {
               style = getComputedStyle(element);
             return {
               height: rect.height,
-              width: rect.width,
+              // The vocabulary action has a longer caption and shares the row with the picker.
+              width: element.matches('.cc-clear-drafts, .cc-select-button')
+                ? undefined
+                : rect.width,
               padding: style.padding,
               margin: style.margin,
               fontSize: style.fontSize,
@@ -50,7 +53,13 @@ for (const width of [390, 1000]) {
               background: style.backgroundColor,
             };
           };
+          const picker = root
+            .querySelector('.cc-draft-switcher > .cc-select-button')!
+            .getBoundingClientRect();
+          const clear = root.querySelector('.cc-clear-drafts')!.getBoundingClientRect();
           return {
+            rowWidth: clear.right - picker.left,
+            actionGap: clear.left - picker.right,
             order: [...root.children].slice(0, 2).map((el) => el.className),
             header: geometry('.cc-panel-header'),
             brand: geometry('.cc-brand'),

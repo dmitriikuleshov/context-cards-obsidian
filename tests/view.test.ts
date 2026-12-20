@@ -196,21 +196,23 @@ describe('manual usage lists', () => {
   });
 });
 describe('editable review panel', () => {
-  it('disables Clear all while any draft is exporting and unlocks it when the export finishes', () => {
+  it('disables clearing while any draft is exporting and unlocks it when the export finishes', () => {
     const { plugin, view, click } = setup();
     const other = { ...structuredClone(plugin.drafts[0]!), id: 'sending' };
     other.phase = 'sending';
     plugin.drafts.push(other);
     view.render();
     const clear = () =>
-      view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Clear all drafts"]')!;
+      view.contentEl.querySelector<HTMLButtonElement>('.cc-clear-drafts')!;
     expect(clear().disabled).toBe(true);
-    click('Clear all drafts');
+    click('Clear drafts…');
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
     other.phase = 'saved';
     view.render();
     expect(clear().disabled).toBe(false);
-    click('Clear all drafts');
+    click('Clear drafts…');
+    expect(plugin.clearDrafts).not.toHaveBeenCalled();
+    click('Clear 2 drafts');
     expect(plugin.clearDrafts).toHaveBeenCalledOnce();
   });
   it('keeps the deck visible in the footer and preserves typing focus', () => {
@@ -284,13 +286,24 @@ describe('editable review panel', () => {
     expect(document.activeElement).toBe(field('Tags'));
     expect(view.contentEl.querySelector('.cc-field-hint')).toBeNull();
   });
-  it('clears the draft selector and returns to the empty panel with one click', () => {
+  it('requires fresh confirmation if another panel changes the list', () => {
+    const { plugin, click, draft } = setup();
+    click('Clear drafts…');
+    plugin.drafts = [{ ...draft, id: 'new' }];
+    click('Clear draft');
+    expect(plugin.clearDrafts).not.toHaveBeenCalled();
+  });
+  it('clears the draft selector only after confirmation', () => {
     const { view, plugin, click } = setup();
     vi.mocked(plugin.clearDrafts).mockImplementation(async () => {
       plugin.drafts = [];
       view.render();
     });
-    click('Clear all drafts');
+    click('Clear drafts…');
+    click('Cancel');
+    expect(plugin.clearDrafts).not.toHaveBeenCalled();
+    click('Clear drafts…');
+    click('Clear draft');
     expect(plugin.clearDrafts).toHaveBeenCalledOnce();
     expect(view.contentEl.querySelector('select')).toBeNull();
     expect(view.contentEl.querySelector('.cc-empty')).toBeTruthy();

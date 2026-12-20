@@ -59,6 +59,60 @@ export class ReviewView extends ItemView {
   active(): Draft | undefined {
     return this.plugin.drafts.find((v) => v.id === this.currentId) ?? this.plugin.drafts.at(-1);
   }
+  private confirmClear(switcher: HTMLElement, trigger: HTMLButtonElement) {
+    const drafts = [...this.plugin.drafts];
+    const count = drafts.length;
+    const question =
+      count === 1 ? 'Clear this vocabulary draft?' : `Clear all ${count} vocabulary drafts?`;
+    const confirm = this.contentEl.createDiv({
+      cls: 'cc-clear-confirm',
+      attr: { role: 'group', 'aria-label': question },
+    });
+    switcher.after(confirm);
+    switcher.hidden = true;
+    confirm.createEl('strong', { text: question });
+    const busy = drafts.some((draft) => draft.phase === 'generating');
+    const message = confirm.createEl('p', {
+      text:
+        (busy ? 'Generation will stop. ' : '') +
+        'Unsaved edits will be lost. Cards in Anki will stay.',
+    });
+    message.id = `cc-clear-${crypto.randomUUID()}`;
+    const actions = confirm.createDiv({ cls: 'cc-clear-actions' });
+    const cancel = () => {
+      confirm.remove();
+      switcher.hidden = false;
+      trigger.focus({ preventScroll: true });
+    };
+    const back = this.button(actions, 'Cancel', cancel);
+    back.setAttribute('aria-describedby', message.id);
+    this.button(
+      actions,
+      count === 1 ? 'Clear draft' : `Clear ${count} drafts`,
+      () => {
+        // Another panel may have captured a word since the confirmation opened.
+        if (!confirm.isConnected) return;
+        if (
+          count !== this.plugin.drafts.length ||
+          drafts.some((d, i) => this.plugin.drafts[i] !== d)
+        ) {
+          this.render();
+          return;
+        }
+        void this.plugin.clearDrafts();
+        this.contentEl.querySelector<HTMLButtonElement>('.cc-clear-result button')?.focus();
+      },
+      'cc-clear-accept',
+    );
+    confirm.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        cancel();
+      }
+    });
+    back.focus({ preventScroll: true });
+  }
   private button(
     parent: HTMLElement,
     text: string,
@@ -153,6 +207,19 @@ export class ReviewView extends ItemView {
     const draft = this.active();
     if (!draft) {
       this.errorState = undefined;
+      const count = this.plugin.clearedDraftCount;
+      if (count) {
+        const result = root.createDiv({ cls: 'cc-clear-result' });
+        result.createSpan({
+          attr: { role: 'status' },
+          text: count === 1 ? '1 draft cleared' : `${count} drafts cleared`,
+        });
+        this.button(result, 'Undo', () => {
+          if (!result.isConnected) return;
+          void this.plugin.undoClearDrafts();
+          root.querySelector<HTMLButtonElement>('.cc-clear-drafts')?.focus();
+        });
+      }
       const empty = root.createDiv({ cls: 'cc-empty' });
       empty.createDiv({ cls: 'cc-empty-icon', text: 'Aa' });
       empty.createEl('h2', { text: 'Keep the words worth keeping.' });
@@ -184,11 +251,10 @@ export class ReviewView extends ItemView {
     });
     const clear = this.button(
       switcher,
-      'Clear all',
-      () => void this.plugin.clearDrafts(),
+      'Clear drafts…',
+      () => this.confirmClear(switcher, clear),
       'cc-clear-drafts',
     );
-    clear.setAttribute('aria-label', 'Clear all drafts');
     clear.disabled = this.plugin.drafts.some((d) => d.phase === 'sending');
     clear.title = clear.disabled
       ? 'Wait for the Anki export to finish before clearing drafts.'

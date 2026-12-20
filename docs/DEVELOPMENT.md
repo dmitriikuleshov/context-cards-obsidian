@@ -95,7 +95,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-No unreleased changes.
+- **Improved** — Vocabulary now asks for confirmation before clearing drafts. Undo restores the previous list and edits until the next vocabulary draft or plugin reload. Cancelled generation stays stopped and existing Anki cards are unaffected.
 
 ## Current maintenance state
 

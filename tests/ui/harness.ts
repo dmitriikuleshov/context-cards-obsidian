@@ -43,6 +43,7 @@ Object.assign(draft, {
   notes: ['brush off a warning / a suggestion / someone’s concerns'],
   seconds: 2.4,
 });
+let cleared: Draft[] = [];
 const host = {
   settings: structuredClone(DEFAULTS),
   drafts: [draft],
@@ -67,8 +68,17 @@ const host = {
     host.drafts = [];
     view.render();
   },
+  get clearedDraftCount() {
+    return cleared.length;
+  },
   clearDrafts: async () => {
+    cleared = host.drafts;
     host.drafts = [];
+    view.render();
+  },
+  undoClearDrafts: async () => {
+    host.drafts = cleared;
+    cleared = [];
     view.render();
   },
   generate: async (d: Draft) => {

@@ -61,6 +61,44 @@
   width: 0;
   font-weight: 600;
 }
+.cc-panel .cc-draft-switcher[hidden] {
+  display: none;
+}
+.cc-clear-confirm,
+.cc-clear-result {
+  padding: 12px 20px;
+}
+.cc-clear-confirm p {
+  margin: 4px 0 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.cc-clear-actions,
+.cc-clear-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.cc-clear-result {
+  justify-content: space-between;
+}
+.cc-panel .cc-clear-actions button,
+.cc-panel .cc-clear-result button {
+  padding: 6px 12px;
+  font-size: 13px;
+  min-height: 34px;
+  border: 0;
+  box-shadow: none;
+}
+.cc-panel .cc-clear-actions button.cc-clear-accept {
+  color: var(--cc-ex-danger);
+  background: color-mix(in srgb, var(--cc-ex-danger) 10%, transparent);
+}
+.cc-panel .cc-clear-actions button.cc-clear-accept:hover {
+  background: color-mix(in srgb, var(--cc-ex-danger) 20%, transparent);
+}
 .cc-panel button.cc-clear-drafts {
   appearance: none;
   border: 0;
