@@ -95,21 +95,13 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-- **Improved** — The Vocabulary Examples heading now shows only its title.
-
-- **Improved** — Vocabulary tags appear as removable chips in a single row. Space and Enter add tags, and long lists scroll horizontally.
-
-- **Improved** — The Vocabulary deck picker shows the deck hierarchy, searches by name or path, and scrolls long lists under a fixed search field. Refresh reloads the Anki list in place, and the picker accepts custom destinations.
-
-- **Improved** — Vocabulary highlights the exact Recall answer in the source passage. Click it to choose a different occurrence or edit the passage in a sidebar dialog. Hovering over the passage field keeps the text clear of Obsidian tooltips.
-
-- **Improved** — Vocabulary now asks for confirmation inside the Context Cards sidebar. The book remains accessible. Undo restores the previous list and edits until the next vocabulary draft or plugin reload. Cancelled generation stays stopped and existing Anki cards are unaffected.
+No unreleased changes.
 
 ## Current maintenance state
 
-- Supported release: [**0.3.44**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.44), runtime tag commit **1852a3b**.
-- The release adds editable vocabulary usage groups and sentence lists, undoable deletions, consistent typography and disclosure arrows, compact source labels, flat controls and theme-compatible hover feedback. The vocabulary footer remains anchored at the bottom. English setup instructions and interface screenshots are current; versioned changes are recorded in the GitHub release notes.
-- Release verification: 962 full-suite tests, all three coverage gates (355 analysis, 460 vocabulary and 175 ChatGPT tests), 95 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. Published assets and the public ZIP/manifest were verified.
+- Supported release: [**0.3.45**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.45), runtime tag commit **c7deb0a**.
+- The release adds a highlighted Recall answer and a sidebar picker, a searchable Anki deck hierarchy, removable tag chips, and draft clearing with an in-sidebar confirmation and Undo. The Examples heading now shows only its title. Versioned changes are recorded in the GitHub release notes.
+- Release verification: 970 full-suite tests, all three coverage gates (355 analysis, 468 vocabulary and 175 ChatGPT tests), 102 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. Published assets and the public ZIP and manifest were verified.
 - Provider checks use generated credentials, simulated responses and real loopback sockets. Real-account sign-in/refresh/revocation was not repeated, and no cloud inference requests were made for release verification. See [Testing](TESTING.md) for boundaries.
 - No active implementation handoff. Start the next task from the current branch, Git status and the relevant source files.
 - Platform, account and live-test limitations are recorded in [Setup](SETUP.md) and [Testing](TESTING.md).
