@@ -78,7 +78,7 @@ test('compact sections retain all fields and context editing actions', async ({ 
   );
   expect((await context.boundingBox())!.height).toBeLessThanOrEqual(241);
 });
-for (const width of [320, 704]) {
+for (const width of [320, 1000]) {
   test(`confirm, cancel and undo clearing an edited vocabulary draft (${width}px)`, async ({
     page,
   }) => {
@@ -87,12 +87,24 @@ for (const width of [320, 704]) {
     const clear = page.getByRole('button', { name: 'Clear drafts…', exact: true });
     const field = page.getByLabel('Meaning in this context', { exact: true });
     await field.fill('My own meaning');
+    const picker = page.locator('.cc-draft-switcher > .cc-select-button');
+    const pickerBefore = await picker.boundingBox();
     await clear.click();
-    const confirm = page.getByRole('group', { name: 'Clear this vocabulary draft?' });
+    const confirm = page.getByRole('dialog', { name: 'Clear this vocabulary draft?' });
     await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Choose a draft' })).toBeHidden();
-    await expect(confirm).toContainText('Cards in Anki will stay.');
+    expect(await picker.boundingBox()).toEqual(pickerBefore);
+    const bounds = (await confirm.boundingBox())!;
+    expect(bounds.x + bounds.width / 2).toBeCloseTo(width / 2, 0);
+    expect(bounds.y + bounds.height / 2).toBeCloseTo(400, 0);
+    expect(await confirm.evaluate((el) => el.matches(':modal'))).toBe(true);
     await page.screenshot({ path: `.test-artifacts/clear-confirm-${width}.png` });
+    await page.keyboard.press('Tab');
+    await expect(confirm.getByRole('button', { name: 'Clear draft', exact: true })).toBeFocused();
+    // Click through the dimmed backdrop at the selector's actual position.
+    await page.mouse.click(pickerBefore!.x + 10, pickerBefore!.y + 10);
+    await expect(confirm).toBeVisible();
+    await expect(picker).toHaveAttribute('aria-expanded', 'false');
+    await expect(confirm).toContainText('Cards in Anki will stay.');
     await page.keyboard.press('Escape');
     await expect(clear).toBeFocused();
     await clear.click();
@@ -125,7 +137,7 @@ test('clearing during generation warns before stopping work and preserves the pr
   await page.goto('/');
   await page.addStyleTag({
     content:
-      ':root{--background-primary:#1f1f1f;--background-secondary:#151515;--background-modifier-border:#383838;--text-normal:#ccc;--text-muted:#999}#panel{background:var(--background-primary)}input,textarea,button{background:#282828;border-color:#383838}',
+      ':root{--background-primary:#1f1f1f;--background-primary-alt:#262626;--background-secondary:#151515;--background-modifier-border:#383838;--text-normal:#ccc;--text-muted:#999}#panel{background:var(--background-primary)}input,textarea,button{background:#282828;border-color:#383838}',
   });
   await page.evaluate(() => {
     document.body.classList.add('theme-dark');
@@ -135,11 +147,14 @@ test('clearing during generation warns before stopping work and preserves the pr
   });
   await page.getByRole('button', { name: 'Preview cards' }).click();
   await page.getByRole('button', { name: 'Clear drafts…' }).click();
-  const prompt = page.getByRole('group', { name: 'Clear all 2 vocabulary drafts?' });
+  const prompt = page.getByRole('dialog', { name: 'Clear all 2 vocabulary drafts?' });
   await expect(prompt).toContainText('Generation will stop.');
   await expect(prompt.getByRole('button', { name: 'Clear 2 drafts' })).toBeEnabled();
   await page.screenshot({ path: '.test-artifacts/clear-preview-dark.png' });
+  await page.evaluate(() => (window as any).contextCardsPreview.view.render());
+  await expect(prompt).toBeVisible();
   await prompt.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Clear drafts…' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Preview cards' })).toHaveAttribute(
     'aria-pressed',
     'true',

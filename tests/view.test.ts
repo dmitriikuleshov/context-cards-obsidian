@@ -7,7 +7,18 @@ import { createDraft, issues } from '../src/text';
 import { restoreData } from '../src/storage';
 import { noteFields } from '../src/templates';
 import { installDomHelpers } from './dom';
-beforeAll(installDomHelpers);
+beforeAll(() => {
+  installDomHelpers();
+  // The browser suite verifies the native dialog's top layer and input blocking.
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement) {
+      this.open = false;
+    },
+  });
+});
 function setup() {
   const draft = createDraft(
     {
@@ -56,7 +67,8 @@ function setup() {
   view.show(draft);
   document.body.replaceChildren(view.contentEl);
   const click = (text: string) => {
-    const button = Array.from(view.contentEl.querySelectorAll('button')).find(
+    const surface = document.querySelector('.cc-clear-dialog[open]') ?? view.contentEl;
+    const button = Array.from(surface.querySelectorAll('button')).find(
       (e) => e.textContent === text || e.getAttribute('aria-label') === text,
     );
     expect(button).toBeTruthy();
@@ -202,8 +214,7 @@ describe('editable review panel', () => {
     other.phase = 'sending';
     plugin.drafts.push(other);
     view.render();
-    const clear = () =>
-      view.contentEl.querySelector<HTMLButtonElement>('.cc-clear-drafts')!;
+    const clear = () => view.contentEl.querySelector<HTMLButtonElement>('.cc-clear-drafts')!;
     expect(clear().disabled).toBe(true);
     click('Clear drafts…');
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
@@ -291,6 +302,15 @@ describe('editable review panel', () => {
     click('Clear drafts…');
     plugin.drafts = [{ ...draft, id: 'new' }];
     click('Clear draft');
+    expect(plugin.clearDrafts).not.toHaveBeenCalled();
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+  it('removes the modal when closing the vocabulary view', async () => {
+    const { view, plugin, click } = setup();
+    click('Clear drafts…');
+    expect(document.querySelector('dialog[open]')).toBeTruthy();
+    await view.onClose();
+    expect(document.querySelector('dialog')).toBeNull();
     expect(plugin.clearDrafts).not.toHaveBeenCalled();
   });
   it('clears the draft selector only after confirmation', () => {

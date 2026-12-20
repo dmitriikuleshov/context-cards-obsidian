@@ -27,6 +27,7 @@ export class ReviewView extends ItemView {
   private deckSuggest?: DeckSuggest;
   private errorState?: { id: string; error: string; phase: Draft['phase'] };
   private exampleStates = new WeakMap<Draft, ExamplesEditorState>();
+  private clearDialog?: HTMLDialogElement;
   constructor(
     leaf: WorkspaceLeaf,
     private plugin: ContextCardsPlugin,
@@ -46,6 +47,7 @@ export class ReviewView extends ItemView {
     this.render();
   }
   async onClose() {
+    this.closeClearDialog();
     this.deckSuggest?.close();
     this.dropdownCleanup?.();
     this.previewObserver?.disconnect();
@@ -59,59 +61,80 @@ export class ReviewView extends ItemView {
   active(): Draft | undefined {
     return this.plugin.drafts.find((v) => v.id === this.currentId) ?? this.plugin.drafts.at(-1);
   }
-  private confirmClear(switcher: HTMLElement, trigger: HTMLButtonElement) {
+  private closeClearDialog() {
+    this.clearDialog?.close();
+    this.clearDialog?.remove();
+    this.clearDialog = undefined;
+  }
+  private confirmClear() {
+    if (this.clearDialog) return;
     const drafts = [...this.plugin.drafts];
     const count = drafts.length;
     const question =
       count === 1 ? 'Clear this vocabulary draft?' : `Clear all ${count} vocabulary drafts?`;
-    const confirm = this.contentEl.createDiv({
-      cls: 'cc-clear-confirm',
-      attr: { role: 'group', 'aria-label': question },
-    });
-    switcher.after(confirm);
-    switcher.hidden = true;
-    confirm.createEl('strong', { text: question });
+    const root = this.contentEl;
+    const dialog = root.ownerDocument.createElement('dialog');
+    dialog.className = 'cc-clear-dialog';
+    dialog.lang = 'en';
+    // Keep the dialog mounted when a generation redraws the editor behind it.
+    root.after(dialog);
+    this.clearDialog = dialog;
+    const heading = dialog.createEl('h2', { text: question });
     const busy = drafts.some((draft) => draft.phase === 'generating');
-    const message = confirm.createEl('p', {
+    const message = dialog.createEl('p', {
       text:
         (busy ? 'Generation will stop. ' : '') +
-        'Unsaved edits will be lost. Cards in Anki will stay.',
+        (count === 1
+          ? 'The draft and its edits will be removed. '
+          : 'The drafts and their edits will be removed. ') +
+        'Cards in Anki will stay.',
     });
-    message.id = `cc-clear-${crypto.randomUUID()}`;
-    const actions = confirm.createDiv({ cls: 'cc-clear-actions' });
-    const cancel = () => {
-      confirm.remove();
-      switcher.hidden = false;
-      trigger.focus({ preventScroll: true });
-    };
-    const back = this.button(actions, 'Cancel', cancel);
-    back.setAttribute('aria-describedby', message.id);
+    const label = `cc-clear-${crypto.randomUUID()}`;
+    heading.id = label;
+    message.id = `${label}-description`;
+    dialog.setAttribute('aria-labelledby', heading.id);
+    dialog.setAttribute('aria-describedby', message.id);
+    const actions = dialog.createDiv({ cls: 'cc-clear-actions' });
+    const focusTrigger = () =>
+      root.querySelector<HTMLButtonElement>('.cc-clear-drafts')?.focus({ preventScroll: true });
+    const cancel = this.button(actions, 'Cancel', () => {
+      this.closeClearDialog();
+      focusTrigger();
+    });
+    cancel.autofocus = true;
     this.button(
       actions,
       count === 1 ? 'Clear draft' : `Clear ${count} drafts`,
       () => {
-        // Another panel may have captured a word since the confirmation opened.
-        if (!confirm.isConnected) return;
+        if (this.clearDialog !== dialog) return;
+        this.closeClearDialog();
+        // A capture can finish in the background while this dialog is open.
         if (
           count !== this.plugin.drafts.length ||
           drafts.some((d, i) => this.plugin.drafts[i] !== d)
         ) {
-          this.render();
+          focusTrigger();
           return;
         }
         void this.plugin.clearDrafts();
-        this.contentEl.querySelector<HTMLButtonElement>('.cc-clear-result button')?.focus();
+        root.querySelector<HTMLButtonElement>('.cc-clear-result button')?.focus();
       },
       'cc-clear-accept',
     );
-    confirm.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        cancel();
-      }
+    dialog.addEventListener('keydown', (event) => event.stopPropagation());
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      cancel.click();
     });
-    back.focus({ preventScroll: true });
+    dialog.addEventListener(
+      'wheel',
+      (event) => {
+        if (event.target === dialog) event.preventDefault();
+      },
+      { passive: false },
+    );
+    dialog.showModal();
+    cancel.focus({ preventScroll: true });
   }
   private button(
     parent: HTMLElement,
@@ -252,7 +275,7 @@ export class ReviewView extends ItemView {
     const clear = this.button(
       switcher,
       'Clear drafts…',
-      () => this.confirmClear(switcher, clear),
+      () => this.confirmClear(),
       'cc-clear-drafts',
     );
     clear.disabled = this.plugin.drafts.some((d) => d.phase === 'sending');
