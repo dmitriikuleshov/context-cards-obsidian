@@ -12,6 +12,7 @@ import { ContextSettings } from './settings';
 import { ReviewView, VIEW_TYPE } from './view';
 import { restoreData } from './storage';
 import { createDraft, contextWindow, cleanDeck, issues, answerValid, trimCapture } from './text';
+import { bookPassage } from './book-passage';
 import {
   DEFAULTS,
   MAX_DRAFTS,
@@ -293,7 +294,8 @@ export default class ContextCardsPlugin extends Plugin {
     if (this.unloaded) return;
     const epoch = this.captureEpoch;
     captured = trimCapture(captured);
-    if (!captured.selected.trim() || captured.selected.length > 240) {
+    const selected = bookPassage(captured).selected.trim();
+    if (!selected || selected.length > 240) {
       new Notice('Select a word or a short expression, up to 240 characters.');
       return;
     }
@@ -557,19 +559,27 @@ export default class ContextCardsPlugin extends Plugin {
   }
   expandContext(draft: Draft) {
     if (draft.phase === 'saved' || draft.phase === 'sending') return;
-    const occurrences: number[] = [];
-    if (answerValid(draft))
+    const findOffset = (source: Capture) => {
+      if (!answerValid(draft)) return undefined;
+      const occurrences: number[] = [];
       for (
-        let offset = draft.capture.text.indexOf(draft.context);
+        let offset = source.text.indexOf(draft.context);
         offset >= 0;
-        offset = draft.capture.text.indexOf(draft.context, offset + 1)
+        offset = source.text.indexOf(draft.context, offset + 1)
       )
         occurrences.push(offset);
-    const original = occurrences.find(
-      (offset) =>
-        offset <= draft.capture.start && offset + draft.context.length >= draft.capture.end,
-    );
-    const offset = original ?? (occurrences.length === 1 ? occurrences[0] : undefined);
+      const original = occurrences.find(
+        (offset) => offset <= source.start && offset + draft.context.length >= source.end,
+      );
+      return original ?? (occurrences.length === 1 ? occurrences[0] : undefined);
+    };
+    let source = bookPassage(draft.capture);
+    let offset = findOffset(source);
+    // Older drafts may still contain the original Markdown.
+    if (offset === undefined && source !== draft.capture) {
+      source = draft.capture;
+      offset = findOffset(source);
+    }
     if (offset === undefined) {
       new Notice(
         'This context has been edited. Capture a new selection from the book to include more source text without losing your edits.',
@@ -578,7 +588,7 @@ export default class ContextCardsPlugin extends Plugin {
     }
     const start = offset + draft.answerStart;
     const expanded = contextWindow(
-      draft.capture.text,
+      source.text,
       start,
       start + draft.answer.length,
       Math.min(MAX_VOCABULARY_CONTEXT, Math.max(600, draft.context.length * 2)),

@@ -58,6 +58,39 @@ describe('source text and recall answers', () => {
     );
     expect(contextHtml(d, true)).not.toContain('bank');
   });
+  it('removes editor formatting and keeps the selected occurrence in the clean excerpt', () => {
+    const text = 'The `bank` was quiet. We passed the ==bank== on a **rainy** day.';
+    const source = capture(text, 'bank', text.indexOf('=='));
+    const d = createDraft(source, DEFAULTS);
+    expect(d.capture).toEqual(source);
+    expect(d.context).toBe('The bank was quiet. We passed the bank on a rainy day.');
+    expect(d.answerStart).toBe(d.context.lastIndexOf('bank'));
+    expect(noteFields(d).Context).toBe(
+      'The bank was quiet. We passed the <mark>bank</mark> on a rainy day.',
+    );
+    expect(noteFields(d).GapContext).toBe(
+      'The <span class="cc-gap">[…]</span> was quiet. We passed the <span class="cc-gap">[…]</span> on a rainy day.',
+    );
+  });
+  it('uses the visible phrase when the selection includes formatting delimiters', () => {
+    const source = capture('She ==brushed `off`== _his_ ~~warning~~ advice.', '==brushed `off`==');
+    const d = createDraft(source, DEFAULTS);
+    expect(d.context).toBe('She brushed off his warning advice.');
+    expect(d.expression).toBe('brushed off');
+    expect(d.answer).toBe('brushed off');
+    expect(answerValid(d)).toBe(true);
+  });
+  it('keeps literal markers in code spans, escaped text, operators, and unpaired markers', () => {
+    const text = 'Use ``x ` ==item==``, a_b_c, a==b, \\==sample\\==, and `alone.';
+    const d = createDraft(capture(text, 'Use'), DEFAULTS);
+    expect(d.context).toBe('Use x ` ==item==, a_b_c, a==b, \\==sample\\==, and `alone.');
+  });
+  it('does not reprocess literal markers in text already rendered in Reading mode', () => {
+    const text = 'The literal text was ==value== and `word`.';
+    const d = createDraft({ ...capture(text, 'value'), mode: 'reading' }, DEFAULTS);
+    expect(d.context).toBe(text);
+    expect(answerValid(d)).toBe(true);
+  });
   it('never changes an inflected source form into the lemma for the typing answer', () => {
     const d = createDraft(capture('She had brushed off three warnings.', 'brushed off'), DEFAULTS);
     d.expression = 'brush off';

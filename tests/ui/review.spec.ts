@@ -293,6 +293,11 @@ test('review, edit and both expandable hints work in a real browser', async ({ p
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByLabel('Word or expression', { exact: true })).toHaveValue('brush off');
+  const passage = page.locator('.cc-context-passage');
+  await expect(passage).toContainText('the first warning.');
+  await expect(
+    passage.getByRole('button', { name: 'Change answer: brushed off', exact: true }),
+  ).toBeVisible();
   await page.locator('[data-cc-section=explanation] > summary').click();
   await page.getByLabel('Explanation', { exact: true }).fill('Mara dismissed the warning.');
   await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
@@ -300,6 +305,7 @@ test('review, edit and both expandable hints work in a real browser', async ({ p
   await expect(card.getByText('Mara', { exact: false })).toBeHidden();
   await card.getByText('Show context', { exact: true }).click();
   await expect(card.locator('mark')).toHaveText('brushed off');
+  await expect(card.locator('.cc-details')).toContainText('Mara brushed off the first warning.');
   await page.getByRole('button', { name: 'Recall', exact: true }).click();
   await expect(card.locator('.cc-gap')).toHaveCount(1);
   await expect(

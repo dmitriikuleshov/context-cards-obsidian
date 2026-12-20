@@ -237,6 +237,32 @@ describe('draft state and asynchronous operations', () => {
     plugin.expandContext(draft);
     expect(draft.context).toBe(edited);
   });
+  it.each([false, true])('expands a formatted source and preserves old drafts (%s)', (legacy) => {
+    const { plugin } = setup();
+    const text = 'It was ==late==. Rain fell. She `brushed off` the warning. Then she left.';
+    const start = text.indexOf('brushed off');
+    const d = createDraft(
+      {
+        text,
+        start,
+        end: start + 'brushed off'.length,
+        selected: 'brushed off',
+        file: 'Book.md',
+        book: 'Book',
+        vault: 'Test',
+        mode: 'editor',
+      },
+      plugin.settings,
+    );
+    if (legacy) d.context = 'Rain fell. She `brushed off` the warning. Then she left.';
+    d.answer = 'warning';
+    d.answerStart = d.context.indexOf('warning');
+    plugin.expandContext(d);
+    expect(d.context).toBe(
+      legacy ? text : 'It was late. Rain fell. She brushed off the warning. Then she left.',
+    );
+    expect(d.context.slice(d.answerStart, d.answerStart + d.answer.length)).toBe('warning');
+  });
   it('returns to an existing book without reopening it or disturbing the reading position', async () => {
     const { plugin, draft } = setup(),
       file = { path: draft.capture.file };

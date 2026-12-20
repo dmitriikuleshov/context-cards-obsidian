@@ -11,7 +11,7 @@ import { mountChatGPTSettings } from './chatgpt-harness';
 installDomHelpers();
 suppressPluginTooltips(document);
 const text =
-  'Mara brushed off the first warning. By the time she reached the station, the last train had already left. She wished she had listened.';
+  'Mara ==brushed off== the first `warning`. By the time she reached the station, the last train had already left. She wished she had listened.';
 const draft = createDraft(
   {
     text,
@@ -21,7 +21,7 @@ const draft = createDraft(
     file: 'Books/The Last Train.md',
     book: 'The Last Train',
     vault: 'Preview',
-    mode: 'reading',
+    mode: 'editor',
   },
   DEFAULTS,
 );

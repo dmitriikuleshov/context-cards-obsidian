@@ -1,5 +1,6 @@
 import type { Capture, Draft, Settings } from './types';
 import { cardFields, emptyContent, MAX_VOCABULARY_CONTEXT } from './types';
+import { bookPassage } from './book-passage';
 
 export function escapeHtml(value: string): string {
   return value.replace(
@@ -63,10 +64,11 @@ export function contextWindow(text: string, start: number, end: number, limit: n
 }
 export function createDraft(capture: Capture, settings: Settings): Draft {
   capture = trimCapture(capture);
+  const passage = trimCapture(bookPassage(capture));
   let { context, answerStart } = contextWindow(
-    capture.text,
-    capture.start,
-    capture.end,
+    passage.text,
+    passage.start,
+    passage.end,
     settings.contextSize,
   );
   // Start with the selected sentence and its immediate neighbours. Long book excerpts
@@ -76,7 +78,7 @@ export function createDraft(capture: Capture, settings: Settings): Draft {
   );
   const first = sentences.findIndex((part) => part.index + part.segment.length > answerStart);
   const last = sentences.findIndex(
-    (part) => part.index + part.segment.length >= answerStart + capture.selected.length,
+    (part) => part.index + part.segment.length >= answerStart + passage.selected.length,
   );
   if (first >= 0 && last >= 0) {
     const left = sentences[Math.max(0, first - 1)]!.index;
@@ -92,9 +94,9 @@ export function createDraft(capture: Capture, settings: Settings): Draft {
     created: new Date().toISOString(),
     capture,
     context,
-    answer: capture.selected,
+    answer: passage.selected,
     answerStart,
-    expression: capture.selected,
+    expression: passage.selected,
     deck: bookDeck(settings, capture),
     tags: settings.defaultTags,
     phase: 'editing',
