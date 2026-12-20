@@ -5,7 +5,7 @@ import { answerValid, contextHtml, htmlText, issues, typedAnswer } from './text'
 import { visibleDraft } from './fields';
 import { CARD_CSS, examplesHtml } from './templates';
 import { enhanceSelects } from './select-menu';
-import { DeckSuggest } from './deck-suggest';
+import { DeckPicker } from './deck-picker';
 import { renderPanelHeader } from './panel-header';
 import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
 import { ExamplesEditorState, renderExamplesEditor } from './examples-editor';
@@ -23,7 +23,7 @@ export class ReviewView extends ItemView {
   private warning?: HTMLElement;
   private sections = new Map<string, boolean>();
   private dropdownCleanup?: () => void;
-  private deckSuggest?: DeckSuggest;
+  private deckPicker?: DeckPicker;
   private errorState?: { id: string; error: string; phase: Draft['phase'] };
   private exampleStates = new WeakMap<Draft, ExamplesEditorState>();
   private sidebarOverlay?: HTMLElement;
@@ -47,7 +47,7 @@ export class ReviewView extends ItemView {
   }
   async onClose() {
     this.closeSidebarDialog();
-    this.deckSuggest?.close();
+    this.deckPicker?.close();
     this.dropdownCleanup?.();
     this.previewObserver?.disconnect();
   }
@@ -72,7 +72,7 @@ export class ReviewView extends ItemView {
     const parent = root.parentElement;
     const win = root.ownerDocument.defaultView;
     if (this.sidebarOverlay || !parent || !win) return;
-    this.deckSuggest?.close();
+    this.deckPicker?.close();
     // Keep the overlay outside the scrolling editor and its redraws.
     const overlay = parent.createDiv({ cls: 'cc-sidebar-overlay' });
     overlay.toggleClass('cc-sidebar-anchor', win.getComputedStyle(parent).position === 'static');
@@ -310,7 +310,8 @@ export class ReviewView extends ItemView {
     return details;
   }
   render() {
-    this.deckSuggest?.close();
+    this.deckPicker?.close();
+    this.deckPicker = undefined;
     this.dropdownCleanup?.();
     this.previewObserver?.disconnect();
     this.previewFrame = undefined;
@@ -637,22 +638,21 @@ export class ReviewView extends ItemView {
     const icon = deckRow.createSpan({ cls: 'cc-deck-icon' });
     setIcon(icon, 'layers');
     icon.setAttribute('aria-hidden', 'true');
-    const deck = this.field(deckRow, 'Deck', draft.deck, (v) =>
-      update(() => {
-        draft.deck = v;
-      }),
-    );
-    deck.parentElement!.querySelector('label')?.addClass('cc-sr-only');
-    deck.setAttribute('placeholder', 'Choose an Anki deck');
-    deck.setAttribute('title', draft.deck);
+    this.deckPicker = new DeckPicker(deckRow, this.contentEl, {
+      value: draft.deck,
+      names: () => this.plugin.deckNames,
+      onSelect: (value) => {
+        if (value !== draft.deck)
+          update(() => {
+            draft.deck = value;
+          });
+      },
+      refresh: () => this.plugin.refreshDecks(),
+      disabled,
+    });
     const technical = this.section(destination, 'anki', 'Tags');
     technical.addClass('cc-technical');
     technical.addClass('cc-destination-tools');
-    this.deckSuggest = new DeckSuggest(
-      this.plugin.app,
-      deck as HTMLInputElement,
-      () => this.plugin.deckNames,
-    );
     this.field(
       technical,
       'Tags',
@@ -663,7 +663,6 @@ export class ReviewView extends ItemView {
         }),
       { hint: 'Separate tags with spaces. Use :: for nested tags.' },
     );
-    this.button(technical, 'Refresh decks', () => this.plugin.refreshDecks());
     const enabled: Record<string, boolean> = {
       Grammar: f.grammar,
       'American IPA': f.ipa !== 'off',

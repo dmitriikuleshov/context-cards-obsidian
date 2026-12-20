@@ -214,8 +214,8 @@ describe('editable review panel', () => {
     click('Clear 2 drafts');
     expect(plugin.clearDrafts).toHaveBeenCalledOnce();
   });
-  it('keeps the deck visible in the footer and preserves typing focus', () => {
-    const { view, field } = setup();
+  it('keeps the deck visible in the footer and restores focus after committing a custom deck', () => {
+    const { view, draft, click, plugin } = setup();
     const explanation = view.contentEl.querySelector<HTMLDetailsElement>(
       '[data-cc-section=explanation]',
     )!;
@@ -227,14 +227,18 @@ describe('editable review panel', () => {
     expect(
       explanation.compareDocumentPosition(examples) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    const deck = field('Deck');
+    const deck = view.contentEl.querySelector<HTMLButtonElement>('.cc-deck-trigger')!;
     expect(view.contentEl.querySelector('.cc-footer')!.contains(deck)).toBe(true);
-    deck.focus();
-    deck.value = 'English::Books::New';
-    deck.setSelectionRange(10, 10);
-    deck.dispatchEvent(new Event('input'));
+    click('Deck');
+    const search = view.contentEl.querySelector<HTMLInputElement>('.cc-deck-search input')!;
+    expect(document.activeElement).toBe(search);
+    search.value = 'English::Books::New';
+    search.dispatchEvent(new Event('input'));
+    expect(draft.deck).not.toBe(search.value);
+    view.contentEl.querySelector<HTMLButtonElement>('.cc-deck-option')!.click();
+    expect(draft.deck).toBe('English::Books::New');
+    expect(plugin.persist).toHaveBeenCalled();
     expect(document.activeElement).toBe(deck);
-    expect(deck.selectionStart).toBe(10);
   });
   it('edits grouped examples and renders safe headings in the Anki preview', () => {
     const { draft, view, field } = setup();

@@ -21,7 +21,8 @@ try {
     });
     await page.goto('http://127.0.0.1:4180');
     await page.evaluate(() => {
-      const { draft, view } = window.contextCardsPreview;
+      const { draft, host, view } = window.contextCardsPreview;
+      host.deckNames = ['Default', 'English', 'English::Books', draft.deck, 'Grammar'];
       draft.wordFormation = '';
       draft.meaning =
         'To dismiss a warning or concern without taking it seriously. It suggests giving the issue little attention rather than carefully considering it.';
@@ -71,7 +72,15 @@ try {
       path: 'docs/images/examples-deck.png',
       clip: { x: 0, y: examplesTop, width: 680, height: 1000 - examplesTop },
     });
-    await page.locator('.cc-footer').screenshot({ path: 'docs/images/destination.png' });
+    await page.getByRole('button', { name: 'Deck', exact: true }).click();
+    const picker = await page.getByRole('group', { name: 'Choose an Anki deck' }).boundingBox();
+    const footer = await page.locator('.cc-footer').boundingBox();
+    const top = Math.max(0, Math.floor(picker.y) - 6);
+    await page.screenshot({
+      path: 'docs/images/destination.png',
+      clip: { x: 0, y: top, width: 680, height: Math.ceil(footer.y + footer.height) - top },
+    });
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
     await page.getByRole('button', { name: 'Recognition', exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({

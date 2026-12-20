@@ -671,7 +671,6 @@ export default class ContextCardsPlugin extends Plugin {
     try {
       this.deckNames = await new Anki(this.settings).decks();
       new Notice(`Loaded ${this.deckNames.length} Anki decks.`);
-      this.refresh();
     } catch (error) {
       new Notice(error instanceof Error ? error.message : String(error));
     }

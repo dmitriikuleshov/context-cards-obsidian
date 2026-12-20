@@ -51,13 +51,15 @@ test('compact sections retain all fields and context editing actions', async ({ 
     'Usage notes',
   ])
     await expect(page.getByLabel(name, { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Deck', { exact: true })).toBeVisible();
+  const deck = page.getByRole('button', { name: 'Deck', exact: true });
+  await expect(deck).toBeVisible();
   await page.locator('.cc-technical > summary').click();
-  await page.getByLabel('Deck', { exact: true }).fill('English::Books::Shared');
+  await deck.click();
+  await page.getByRole('searchbox', { name: 'Search decks' }).fill('English::Books::Shared');
+  await page.getByRole('button', { name: /Use as a new deck/ }).click();
   await page.getByLabel('Tags', { exact: true }).fill('reading');
   await page.evaluate(() => (window as any).contextCardsPreview.view.render());
-  await expect(page.getByLabel('Deck', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Deck', { exact: true })).toHaveValue('English::Books::Shared');
+  await expect(deck).toContainText('English › Books › Shared');
   await expect(page.getByLabel('Tags', { exact: true })).toHaveValue('reading');
   await page.getByRole('button', { name: 'Change answer: brushed off', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Choose the answer' });

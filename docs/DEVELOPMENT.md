@@ -95,6 +95,8 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
+- **Improved** — The Vocabulary deck picker shows the deck hierarchy, searches by name or path, and scrolls long lists under a fixed search field. Refresh reloads the Anki list in place, and the picker accepts custom destinations.
+
 - **Improved** — Vocabulary highlights the exact Recall answer in the source passage. Click it to choose a different occurrence or edit the passage in a sidebar dialog. Hovering over the passage field keeps the text clear of Obsidian tooltips.
 
 - **Improved** — Vocabulary now asks for confirmation inside the Context Cards sidebar. The book remains accessible. Undo restores the previous list and edits until the next vocabulary draft or plugin reload. Cancelled generation stays stopped and existing Anki cards are unaffected.

@@ -275,9 +275,9 @@ Section headings sit slightly left of their contents to make nesting clearer. De
 
 Use **Add usage** to create another meaning group and **Add example** to add a sentence inside a group. The trash buttons delete one usage or sentence. **Undo** restores deletions without discarding subsequent edits. Manual additions are not limited by the generation counts in settings, and are saved with the draft. Complete or delete unfinished entries before adding to Anki. Delete all usages to omit Examples from the cards. These edits apply to the current draft, not notes already added to Anki.
 
-![Footer destination with Deck and expanded Tags controls](images/destination.png)
+![The Vocabulary deck picker above the footer](images/destination.png)
 
-Choose **Deck** in the footer above the action buttons. Expand **Tags** to edit tags or access **Refresh decks**. **Refresh decks** reloads the available deck names from Anki. After renaming a deck, select its new name yourself: the current destination is not remapped automatically.
+Open **Deck** in the Vocabulary footer to browse subdecks, search by name or path, or select **Use as a new deck** after entering a name. The list scrolls beneath the search field. Use **Refresh** in the picker to reload deck names from Anki, then select the new name if you renamed the current destination. Expand **Tags** to edit tags.
 
 - **Generate draft / Regenerate:** generate teaching content. For a proposed replacement, choose **Apply new version** or **Keep my draft** to retain your current edits.
 - **Add to Anki:** export the approved note. Required enabled fields and a valid source answer must be present.
