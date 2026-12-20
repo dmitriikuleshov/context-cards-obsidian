@@ -1,7 +1,6 @@
 import { endpoint, jsonRequest } from './http';
 import {
   ANKI_COMPACT_CSS,
-  ANKI_COMPACT_STYLE_MARKER,
   FIELDS,
   CARD_CSS,
   TEMPLATES,
@@ -10,6 +9,7 @@ import {
   generalMeaningHtml,
   wordFormationHtml,
   optionalFieldBlocks,
+  withCompactAnkiStyles,
 } from './templates';
 import { htmlText, parseTags } from './text';
 import type { Draft, Settings } from './types';
@@ -131,7 +131,15 @@ export class Anki {
       await this.action('updateModelTemplates', {
         model: { name: this.settings.noteType, templates: updates },
       });
-    const normalize = (value: string) => value.replace(/\r\n/g, '\n').trim();
+    // Older vocabulary backs display the same meaning without its section heading.
+    const normalize = (value: string) =>
+      value
+        .replace(/\r\n/g, '\n')
+        .replace(
+          '{{#Meaning}}<div class="cc-label">Meaning in this context</div><div class="cc-meaning">{{Meaning}}</div>{{/Meaning}}',
+          '<div class="cc-meaning">{{Meaning}}</div>',
+        )
+        .trim();
     if (
       TEMPLATES.every(
         ({ Name, Back }) => normalize((updates[Name] ?? templates[Name]!).Back) === normalize(Back),
@@ -140,9 +148,10 @@ export class Anki {
       const { css } = await this.action<{ css: string }>('modelStyling', {
         modelName: this.settings.noteType,
       });
-      if (!css.includes(ANKI_COMPACT_STYLE_MARKER))
+      const updatedCss = withCompactAnkiStyles(css);
+      if (updatedCss !== css)
         await this.action('updateModelStyling', {
-          model: { name: this.settings.noteType, css: css + '\n' + ANKI_COMPACT_CSS },
+          model: { name: this.settings.noteType, css: updatedCss },
         });
     }
   }

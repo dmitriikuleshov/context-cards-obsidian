@@ -98,6 +98,7 @@ ${compactAnswer} li + li { margin-top: 3px; }
 `;
 const exportedAnswer = '.cc-card:has(.cc-anki-compact)';
 export const ANKI_COMPACT_STYLE_MARKER = '/* Context Cards: compact vocabulary export */';
+export const ANKI_SOURCE_FOOTER_RULE = '.cc-card > .cc-source { display: none; }';
 export const ANKI_COMPACT_CSS = `${ANKI_COMPACT_STYLE_MARKER}
 ${COMPACT_ANSWER_CSS}
 body.card:has(.cc-anki-compact) { padding: clamp(14px, 3.2vw, 22px); }
@@ -110,12 +111,18 @@ ${exportedAnswer} > .cc-label:has(+ .cc-meaning) { order: -2; margin-top: 14px; 
 ${exportedAnswer} > .cc-meaning { order: -1; }
 ${exportedAnswer} > .cc-context { margin-top: 12px; }
 ${exportedAnswer} > .cc-label:not(:has(+ .cc-meaning)) { margin-top: 12px; }
-${exportedAnswer} > .cc-source { margin-top: 16px; font-size: 12px; color: var(--cc-answer-muted); }
+${ANKI_SOURCE_FOOTER_RULE}
 /* Recall includes the question on the back. Keep the native comparison visible. */
 body.card:has(.cc-anki-compact) .cc-card:not(:has(.cc-anki-compact)) > :is(.cc-eyebrow,.cc-context,.cc-details,.cc-label) { display: none; }
 body.card:has(.cc-anki-compact) hr#answer { border: 0; margin: 0; }
 body.card:has(.cc-anki-compact) #typeans { padding: 0; font-size: 15px; white-space: pre-wrap; }
 `;
+export function withCompactAnkiStyles(css: string): string {
+  if (!css.includes(ANKI_COMPACT_STYLE_MARKER)) return css + '\n' + ANKI_COMPACT_CSS;
+  return css.includes(ANKI_SOURCE_FOOTER_RULE)
+    ? css
+    : css + '\n' + ANKI_SOURCE_FOOTER_RULE + '\n';
+}
 const source = '<div class="cc-source">{{Source}}</div>';
 export function metadataHtml(grammar = true, ipa = true): string {
   return `<div class="cc-notes cc-metadata">${grammar ? '{{#PartOfSpeech}}<span>{{PartOfSpeech}}</span>{{/PartOfSpeech}}' : ''}${grammar && ipa ? ' ' : ''}${ipa ? '{{#AmericanIPA}}<span>{{AmericanIPA}}</span>{{/AmericanIPA}}' : ''}</div>`;

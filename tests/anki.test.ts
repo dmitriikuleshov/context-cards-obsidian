@@ -4,7 +4,14 @@ import type { AddressInfo } from 'node:net';
 import { Anki, DuplicateError, searchQuote } from '../src/anki';
 import { DEFAULTS, type Draft, type Settings } from '../src/types';
 import { createDraft } from '../src/text';
-import { ANKI_COMPACT_STYLE_MARKER, CARD_CSS, FIELDS, TEMPLATES } from '../src/templates';
+import {
+  ANKI_COMPACT_CSS,
+  ANKI_COMPACT_STYLE_MARKER,
+  ANKI_SOURCE_FOOTER_RULE,
+  CARD_CSS,
+  FIELDS,
+  TEMPLATES,
+} from '../src/templates';
 
 interface StoredNote {
   id: number;
@@ -222,6 +229,23 @@ describe('AnkiConnect integration with an isolated HTTP server', () => {
         ['createModel', 'updateModelTemplates', 'modelFieldAdd'].includes(c.action),
       ),
     ).toBe(false);
+  });
+  it('hides the source footer when compact styling was installed by a previous export', async () => {
+    models = [settings.noteType];
+    modelCss = CARD_CSS + ANKI_COMPACT_CSS.replace(ANKI_SOURCE_FOOTER_RULE, '');
+    for (const template of Object.values(modelTemplates))
+      template.Back = template.Back.replace(
+        '{{#Meaning}}<div class="cc-label">Meaning in this context</div><div class="cc-meaning">{{Meaning}}</div>{{/Meaning}}',
+        '<div class="cc-meaning">{{Meaning}}</div>',
+      );
+    const originalTemplates = structuredClone(modelTemplates);
+    const client = new Anki(settings);
+    await client.ensureModel();
+    await client.ensureModel();
+    expect(modelCss).toContain(ANKI_SOURCE_FOOTER_RULE);
+    expect(modelTemplates).toEqual(originalTemplates);
+    expect(calls.filter((c) => c.action === 'updateModelStyling')).toHaveLength(1);
+    expect(calls.some((c) => c.action === 'updateModelTemplates')).toBe(false);
   });
   it('does not add again when the same draft is retried', async () => {
     const d = draft(),

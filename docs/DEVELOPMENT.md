@@ -99,7 +99,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 - **Improved** — Vocabulary captures plain book excerpts from the editor, removing paired inline code, highlight, emphasis, and strikethrough markers while keeping the selected answer aligned.
 - **Improved** — Removed the separate **Find base word** button. Draft generation fills the editable **Word formation** field automatically.
 - **Improved** — Vocabulary answer previews show the word, pronunciation and contextual meaning first, with more compact text and expandable sections for the source, word details and examples.
-- **Improved** — New vocabulary exports use compact answer typography in Anki, with all answer fields visible. The same note type and templates continue to serve previously exported notes in their original layout.
+- **Improved** — The vocabulary note type in Anki hides the source footer. New exports show all answer sections in a compact layout. Existing cards keep their learning content and review schedule.
 
 ## Current maintenance state
 

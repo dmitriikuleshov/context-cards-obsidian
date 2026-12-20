@@ -307,7 +307,7 @@ The preview input demonstrates the exercise. Actual typed-answer comparison happ
 
 Use **Flip card** to see the answer, pronunciation and contextual meaning. Open **Book excerpt** for the full passage, **Word details** for definitions and notes, or **Usage examples** for example sentences. Return to **Edit draft** to regenerate or add the note.
 
-New vocabulary exports using the standard Context Cards templates show the same compact typography in Anki with the answer sections already expanded. The plugin adds styling to the current note type and applies it to new notes. Previously exported cards keep their layout and review schedule.
+New vocabulary exports using the standard Context Cards templates show the same compact typography in Anki with the answer sections already expanded. The plugin hides the source footer in both layouts. Previously exported cards keep their earlier typography and review schedule.
 
 ### Settings that change the panel
 
