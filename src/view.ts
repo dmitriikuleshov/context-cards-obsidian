@@ -78,7 +78,7 @@ export class ReviewView extends ItemView {
     overlay.toggleClass('cc-sidebar-anchor', win.getComputedStyle(parent).position === 'static');
     this.sidebarOverlay = overlay;
     const dialog = overlay.createDiv({
-      cls: 'cc-sidebar-dialog',
+      cls: 'cc-sidebar-dialog cc-tooltip-scope',
       attr: { role: 'dialog', lang: 'en' },
     });
     const heading = dialog.createEl('h2', { text: title });

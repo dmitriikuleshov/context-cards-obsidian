@@ -53,5 +53,13 @@ for (const mode of ['vocabulary', 'writing']) {
       'aria-label',
       'Another plugin',
     );
+    if (mode === 'vocabulary') {
+      await page.getByRole('button', { name: 'Change answer: brushed off', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Choose the answer', exact: true });
+      const context = dialog.getByRole('textbox', { name: 'Context from your book', exact: true });
+      await context.hover();
+      await expect(page.locator('.test-host-tooltip')).toHaveCount(0, { timeout: 1000 });
+      await expect(context).toHaveAccessibleName('Context from your book');
+    }
   });
 }
