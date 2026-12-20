@@ -280,12 +280,18 @@ test('example drafts survive switching between drafts and newly generated conten
     view.render();
   });
   await expect(section.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
-  await section
-    .getByLabel('Usage 1, example 1', { exact: true })
-    .fill('My edit while generation is pending.');
-  expect(await page.evaluate(() => (window as any).contextCardsPreview.draft.examples)).toEqual([
-    'My edit while generation is pending.',
-  ]);
+  const example = section.getByLabel('Usage 1, example 1', { exact: true });
+  await expect(example).toBeDisabled();
+  await expect(section.getByRole('button', { name: 'Add usage', exact: true })).toBeDisabled();
   await section.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await page.screenshot({ path: '.test-artifacts/examples-generating-error.png' });
+  await page.evaluate(() => {
+    const { draft, view } = (window as any).contextCardsPreview;
+    draft.phase = 'editing';
+    view.render();
+  });
+  await example.fill('My edit after generation ends.');
+  expect(await page.evaluate(() => (window as any).contextCardsPreview.draft.examples)).toEqual([
+    'My edit after generation ends.',
+  ]);
 });

@@ -100,6 +100,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 - **Improved** — Removed the separate **Find base word** button. Draft generation fills the editable **Word formation** field automatically.
 - **Improved** — Vocabulary answer previews show the word, pronunciation and contextual meaning first, with more compact text and expandable sections for the source, word details and examples.
 - **Improved** — The vocabulary note type in Anki hides the source footer. New exports show all answer sections in a compact layout. Existing cards keep their learning content and review schedule.
+- **Improved** — Vocabulary draft fields are read-only during preparation and become editable again when generation ends or is cancelled.
 
 ## Current maintenance state
 

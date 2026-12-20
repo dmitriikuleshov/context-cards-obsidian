@@ -160,6 +160,7 @@ export class ReviewView extends ItemView {
     );
   }
   private chooseAnswer(draft: Draft) {
+    if (draft.phase !== 'editing') return;
     const initial = { context: draft.context, answer: draft.answer, start: draft.answerStart };
     const modal = this.openSidebarDialog(
       'Choose the answer',
@@ -197,8 +198,7 @@ export class ReviewView extends ItemView {
         if (!/[\p{L}\p{N}]/u.test(selected.answer)) return;
         if (
           this.active() !== draft ||
-          draft.phase === 'saved' ||
-          draft.phase === 'sending' ||
+          draft.phase !== 'editing' ||
           draft.context !== initial.context ||
           draft.answer !== initial.answer ||
           draft.answerStart !== initial.start
@@ -340,6 +340,8 @@ export class ReviewView extends ItemView {
     root.lang = 'en';
     renderPanelHeader(root, () => this.plugin.openSettings());
     const draft = this.active();
+    if (draft?.phase !== 'editing' && this.sidebarOverlay?.querySelector('.cc-answer-dialog'))
+      this.closeSidebarDialog();
     if (!draft) {
       this.errorState = undefined;
       const count = this.plugin.clearedDraftCount;
@@ -450,7 +452,7 @@ export class ReviewView extends ItemView {
       suggestion.createEl('p', {
         text: 'Your current edits are intact. Replace the teaching fields with the new version, or keep your draft.',
       });
-      this.button(
+      const apply = this.button(
         suggestion,
         'Apply new version',
         () => {
@@ -475,12 +477,13 @@ export class ReviewView extends ItemView {
         },
         'mod-cta',
       );
-      this.button(suggestion, 'Keep my draft', () => {
+      const keep = this.button(suggestion, 'Keep my draft', () => {
         delete draft.pendingContent;
         delete draft.pendingSource;
         this.changed(draft);
         this.render();
       });
+      apply.disabled = keep.disabled = draft.phase !== 'editing';
     }
     if (draft.phase === 'saved') {
       const saved = root.createDiv({ cls: 'cc-success' });
@@ -534,7 +537,7 @@ export class ReviewView extends ItemView {
     this.errorState = { id: draft.id, error: draft.error, phase: draft.phase };
   }
   private renderEditor(body: HTMLElement, draft: Draft) {
-    const disabled = draft.phase === 'saved' || draft.phase === 'sending';
+    const disabled = draft.phase !== 'editing';
     const update = (action: () => void) => {
       action();
       this.changed(draft);
@@ -904,6 +907,7 @@ export class ReviewView extends ItemView {
       const label = duplicate.createEl('label');
       const check = label.createEl('input', { type: 'checkbox' });
       check.checked = draft.allowDuplicate;
+      check.disabled = draft.phase !== 'editing';
       label.appendText(' Add as a different sense');
       check.addEventListener('change', () => {
         draft.allowDuplicate = check.checked;

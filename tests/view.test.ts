@@ -402,6 +402,42 @@ describe('editable review panel', () => {
     view.render();
     expect(field('Word formation').value).toBe('brush — To sweep lightly.');
   });
+  it('locks draft fields and closes the answer picker when preparation starts', () => {
+    const { view, draft, click, field } = setup();
+    click('Change answer: brushed off');
+    expect(document.querySelector('.cc-answer-dialog')).toBeTruthy();
+
+    draft.phase = 'generating';
+    draft.pendingContent = { ...draft };
+    view.render();
+    expect(document.querySelector('.cc-answer-dialog')).toBeNull();
+    expect(view.contentEl.querySelector('.cc-answer-trigger')).toBeNull();
+    expect(view.contentEl.querySelector('mark.cc-context-answer')?.textContent).toBe('brushed off');
+    const inputLabels = [
+      'Word or expression',
+      'Grammar',
+      'American IPA',
+      'Meaning in this context',
+      'General meaning',
+      'Word formation',
+      'Explanation',
+      'Usage notes',
+      'Usage example 1',
+      'Tags',
+    ];
+    for (const label of inputLabels) expect(field(label).disabled, label).toBe(true);
+    for (const label of ['Cancel', 'Apply new version', 'Keep my draft']) {
+      const button = [...view.contentEl.querySelectorAll('button')].find(
+        (el) => el.textContent === label,
+      );
+      expect(button?.disabled).toBe(label !== 'Cancel');
+    }
+
+    draft.phase = 'editing';
+    view.render();
+    for (const label of inputLabels) expect(field(label).disabled, label).toBe(false);
+    expect(view.contentEl.querySelector('.cc-answer-trigger')).toBeTruthy();
+  });
   it('shows generation and approval actions only in the editor', () => {
     const { view, click } = setup();
     const buttons = () =>
