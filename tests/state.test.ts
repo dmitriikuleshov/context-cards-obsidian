@@ -106,24 +106,6 @@ describe('draft state and asynchronous operations', () => {
     for (const key of ['meaning', 'explanation', 'context', 'answer', 'examples', 'notes'] as const)
       expect(draft[key]).toEqual(before[key]);
   });
-  it('fills only word formation without changing existing learning fields', async () => {
-    const { plugin, draft } = setup();
-    Object.assign(draft, structuredClone(content), { generalMeaning: 'Existing general meaning.' });
-    const before = structuredClone(draft);
-    vi.spyOn(Ollama.prototype, 'wordFormation').mockResolvedValue('conceive — To form an idea.');
-    await plugin.generateWordFormation(draft);
-    expect(draft.wordFormation).toBe('conceive — To form an idea.');
-    for (const key of [
-      'generalMeaning',
-      'meaning',
-      'explanation',
-      'context',
-      'answer',
-      'examples',
-      'notes',
-    ] as const)
-      expect(draft[key]).toEqual(before[key]);
-  });
   it('clears all drafts, cancels generation and immediately persists the empty list', async () => {
     const { plugin, draft } = setup();
     let signal!: AbortSignal;

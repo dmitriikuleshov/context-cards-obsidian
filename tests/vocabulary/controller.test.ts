@@ -62,7 +62,10 @@ describe('vocabulary controller guards and failures', () => {
     plugin.expandContext(d);
     expect(d.context).toBe(before);
   });
-  for (const method of ['generate', 'generateGeneralMeaning', 'generateWordFormation'] as const) {
+  for (const [method, apiName] of [
+    ['generate', 'generate'],
+    ['generateGeneralMeaning', 'generalMeaning'],
+  ] as const) {
     for (const phase of ['sending', 'saved'] as const)
       it(`${method} leaves ${phase} drafts intact`, async () => {
         const { plugin, d, refresh } = pluginFixture();
@@ -75,16 +78,7 @@ describe('vocabulary controller guards and failures', () => {
     it(`${method} rejects concurrent generation on the same draft`, async () => {
       const { plugin, d } = pluginFixture(),
         work = deferred<any>();
-      const api = vi
-        .spyOn(
-          Ollama.prototype,
-          method === 'generate'
-            ? 'generate'
-            : method === 'generateGeneralMeaning'
-              ? 'generalMeaning'
-              : 'wordFormation',
-        )
-        .mockReturnValue(work.promise);
+      const api = vi.spyOn(Ollama.prototype, apiName).mockReturnValue(work.promise);
       const running = plugin[method](d);
       await plugin[method](d);
       expect(api).toHaveBeenCalledOnce();
@@ -96,14 +90,7 @@ describe('vocabulary controller guards and failures', () => {
       it(`${method} preserves draft content after ${String(error)}`, async () => {
         const { plugin, d, persist } = pluginFixture(),
           before = structuredClone(d);
-        vi.spyOn(
-          Ollama.prototype,
-          method === 'generate'
-            ? 'generate'
-            : method === 'generateGeneralMeaning'
-              ? 'generalMeaning'
-              : 'wordFormation',
-        ).mockRejectedValue(error);
+        vi.spyOn(Ollama.prototype, apiName).mockRejectedValue(error);
         await plugin[method](d);
         expect(d.meaning).toBe(before.meaning);
         expect(d.error).toMatch(/Offline|Unavailable/);
@@ -121,55 +108,52 @@ describe('vocabulary controller guards and failures', () => {
     await plugin.generate(d);
     expect(api).not.toHaveBeenCalled();
   });
-  for (const [method, api, field] of [
-    ['generateGeneralMeaning', 'generalMeaning', 'generalMeaning'],
-    ['generateWordFormation', 'wordFormation', 'wordFormation'],
-  ] as const) {
-    it(`${method} treats a rejected canceled request as cancellation rather than a draft error`, async () => {
+  describe('generateGeneralMeaning', () => {
+    it('treats a rejected canceled request as cancellation rather than a draft error', async () => {
       const { plugin, d } = pluginFixture(),
         work = deferred<string>();
-      vi.spyOn(Ollama.prototype, api).mockReturnValue(work.promise);
-      const task = plugin[method](d);
+      vi.spyOn(Ollama.prototype, 'generalMeaning').mockReturnValue(work.promise);
+      const task = plugin.generateGeneralMeaning(d);
       plugin.cancel(d);
       work.reject(new Error('Aborted'));
       await task;
       expect(d.error).toBe('');
       expect(d.phase).toBe('editing');
     });
-    it(`${method} does nothing for an empty entry`, async () => {
+    it('does nothing for an empty entry', async () => {
       const { plugin, d } = pluginFixture();
       d.expression = '  ';
-      const call = vi.spyOn(Ollama.prototype, api);
-      await plugin[method](d);
+      const call = vi.spyOn(Ollama.prototype, 'generalMeaning');
+      await plugin.generateGeneralMeaning(d);
       expect(call).not.toHaveBeenCalled();
     });
-    for (const changed of ['expression', 'partOfSpeech', field] as const)
-      it(`${method} keeps changes to ${changed} made while waiting`, async () => {
+    for (const changed of ['expression', 'partOfSpeech', 'generalMeaning'] as const)
+      it(`keeps changes to ${changed} made while waiting`, async () => {
         const { plugin, d } = pluginFixture(),
           work = deferred<string>();
-        vi.spyOn(Ollama.prototype, api).mockReturnValue(work.promise);
-        const running = plugin[method](d);
+        vi.spyOn(Ollama.prototype, 'generalMeaning').mockReturnValue(work.promise);
+        const running = plugin.generateGeneralMeaning(d);
         d[changed] = 'Manual edit';
         work.resolve('Model output');
         await running;
         expect(d[changed]).toBe('Manual edit');
-        expect(d[field]).not.toBe('Model output');
+        expect(d.generalMeaning).not.toBe('Model output');
         expect(d.error).toContain('edits have been kept');
       });
     for (const stop of ['cancel', 'unload'] as const)
-      it(`${method} ignores late success after ${stop}`, async () => {
+      it(`ignores late success after ${stop}`, async () => {
         const { plugin, d } = pluginFixture(),
-          before = d[field],
+          before = d.generalMeaning,
           work = deferred<string>();
-        vi.spyOn(Ollama.prototype, api).mockReturnValue(work.promise);
-        const running = plugin[method](d);
+        vi.spyOn(Ollama.prototype, 'generalMeaning').mockReturnValue(work.promise);
+        const running = plugin.generateGeneralMeaning(d);
         if (stop === 'cancel') plugin.cancel(d);
         else plugin.onunload();
         work.resolve('Late output');
         await running;
-        expect(d[field]).toBe(before);
+        expect(d.generalMeaning).toBe(before);
       });
-  }
+  });
   it('uses the original entry if the model cannot identify the word', async () => {
     const { plugin, d } = pluginFixture();
     d.meaning = '';

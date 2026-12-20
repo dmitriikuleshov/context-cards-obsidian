@@ -598,15 +598,6 @@ export class ReviewView extends ItemView {
       { multiline: true, rows: 2 },
     );
     if (draft.wordFormation === '') formation.placeholder = 'No separate base word identified.';
-    if (draft.wordFormation === undefined) {
-      const fill = this.button(
-        body,
-        'Find base word',
-        () => void this.plugin.generateWordFormation(draft),
-        'cc-fill-general',
-      );
-      fill.disabled = draft.phase === 'generating' || !draft.expression.trim();
-    }
     const f = cardFields(this.plugin.settings);
     if (f.context || (!disabled && !answerValid(draft))) this.renderContext(body, draft, disabled);
     const explanationSection = this.section(body, 'explanation', 'Explanation & usage notes');
@@ -689,8 +680,6 @@ export class ReviewView extends ItemView {
     examples.hidden = !f.examples;
     if (!f.explanationSentences)
       explanationSection.querySelector('summary')!.textContent = 'Usage notes';
-    for (const button of Array.from(body.querySelectorAll('button')))
-      if (button.textContent === 'Find base word') button.hidden = !f.wordFormation;
     if (disabled)
       for (const control of Array.from(body.querySelectorAll('input,textarea,button')))
         (control as HTMLInputElement).disabled = true;

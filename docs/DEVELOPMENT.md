@@ -97,6 +97,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 - **Improved** — Vocabulary previews flip in 3D in both card modes. The preview switches sides instantly when reduced motion is enabled.
 - **Improved** — Vocabulary captures plain book excerpts from the editor, removing paired inline code, highlight, emphasis, and strikethrough markers while keeping the selected answer aligned.
+- **Improved** — Removed the separate **Find base word** button. Draft generation fills the editable **Word formation** field automatically.
 
 ## Current maintenance state
 

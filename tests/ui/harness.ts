@@ -54,10 +54,6 @@ const host = {
   refreshDecks: () => {},
   openAnki: () => {},
   checkConnections: () => {},
-  generateWordFormation: async (d: Draft) => {
-    d.wordFormation = '';
-    view.render();
-  },
   generateGeneralMeaning: async (d: Draft) => {
     d.generalMeaning =
       'To dismiss someone or something with little attention. This suggests treating it as unimportant.';

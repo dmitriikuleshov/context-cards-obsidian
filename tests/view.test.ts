@@ -44,7 +44,6 @@ function setup() {
     approve: vi.fn(),
     generate: vi.fn(),
     generateGeneralMeaning: vi.fn(),
-    generateWordFormation: vi.fn(),
     discard: vi.fn(),
     clearDrafts: vi.fn(),
     openSource: vi.fn(),
@@ -390,6 +389,18 @@ describe('editable review panel', () => {
     click('Set answer');
     expect(draft.answerStart).toBe(start);
     expect(view.contentEl.querySelector('.cc-context-field')).toBeNull();
+  });
+  it('keeps the word formation field without showing a separate action during generation', () => {
+    const { view, draft, field } = setup();
+    draft.phase = 'generating';
+    view.render();
+    expect(field('Word formation').value).toBe('');
+    expect(view.contentEl.textContent).not.toContain('Find base word');
+
+    draft.phase = 'editing';
+    draft.wordFormation = 'brush — To sweep lightly.';
+    view.render();
+    expect(field('Word formation').value).toBe('brush — To sweep lightly.');
   });
   it('shows generation and approval actions only in the editor', () => {
     const { view, click } = setup();

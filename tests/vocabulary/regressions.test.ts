@@ -60,12 +60,7 @@ describe('generation lifecycle regressions', () => {
       expect((request.mock.calls[0]![1] as any).options.num_ctx).toBe(12288);
     },
   );
-  for (const method of [
-    'generate',
-    'generateGeneralMeaning',
-    'generateWordFormation',
-    'approve',
-  ] as const)
+  for (const method of ['generate', 'generateGeneralMeaning', 'approve'] as const)
     it(`does not start ${method} from a stale UI callback after unload`, async () => {
       const { plugin, d } = pluginFixture();
       plugin.onunload();
@@ -74,7 +69,6 @@ describe('generation lifecycle regressions', () => {
         vi
           .spyOn(Ollama.prototype, 'generalMeaning')
           .mockRejectedValue(new Error('Unexpected call')),
-        vi.spyOn(Ollama.prototype, 'wordFormation').mockRejectedValue(new Error('Unexpected call')),
         vi.spyOn(Anki.prototype, 'add').mockRejectedValue(new Error('Unexpected call')),
       ];
       await plugin[method](d);

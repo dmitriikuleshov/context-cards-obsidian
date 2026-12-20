@@ -468,45 +468,6 @@ export default class ContextCardsPlugin extends Plugin {
       this.finishGeneration(draft, controller);
     }
   }
-  async generateWordFormation(draft: Draft) {
-    if (
-      this.unloaded ||
-      this.jobs.has(draft.id) ||
-      ['sending', 'saved'].includes(draft.phase) ||
-      !draft.expression.trim()
-    )
-      return;
-    const controller = new AbortController();
-    this.jobs.set(draft.id, controller);
-    const word = draft.expression,
-      grammar = draft.partOfSpeech,
-      previous = draft.wordFormation ?? '';
-    draft.phase = 'generating';
-    draft.error = '';
-    this.refresh();
-    try {
-      const result = await new Ollama(
-        structuredClone(this.settings),
-        this.modelConnection,
-      ).wordFormation(word, grammar, controller.signal);
-      if (controller.signal.aborted || this.unloaded) return;
-      if (
-        draft.expression !== word ||
-        draft.partOfSpeech !== grammar ||
-        (draft.wordFormation ?? '') !== previous
-      ) {
-        draft.error =
-          'The word or word formation changed while generating. Your edits have been kept.';
-        return;
-      }
-      draft.wordFormation = result;
-    } catch (error) {
-      if (!controller.signal.aborted)
-        draft.error = error instanceof Error ? error.message : String(error);
-    } finally {
-      this.finishGeneration(draft, controller);
-    }
-  }
   private finishGeneration(draft: Draft, controller: AbortController) {
     // Undo may already have restored this draft and started a new request.
     if (this.jobs.get(draft.id) !== controller) return;
