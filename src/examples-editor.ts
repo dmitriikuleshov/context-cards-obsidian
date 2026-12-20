@@ -49,9 +49,7 @@ export function renderExamplesEditor(
     });
     return control;
   };
-  const heading = summary.createSpan({ cls: 'cc-examples-heading' });
-  heading.createSpan({ cls: 'cc-examples-title', text: 'Examples' });
-  const total = heading.createSpan({ cls: 'cc-examples-total' });
+  summary.createSpan({ cls: 'cc-examples-title', text: 'Examples' });
   summary.addEventListener('click', () => {
     if (section.open) return;
     section.ownerDocument.defaultView?.requestAnimationFrame(() => {
@@ -106,17 +104,11 @@ export function renderExamplesEditor(
       state.legacy = false;
     }
   };
-  const updateSummary = () => {
-    const count = state.groups.reduce((n, group) => n + group.examples.length, 0);
-    const usages = state.groups.length;
-    total.textContent = `${usages} ${usages === 1 ? 'usage' : 'usages'} · ${count} ${count === 1 ? 'example' : 'examples'}`;
-  };
   const save = () => {
     draft.exampleGroups = state.legacy ? undefined : state.groups;
     draft.examples = state.groups.flatMap((g) => g.examples);
     state.examples = draft.examples;
     state.sourceGroups = draft.exampleGroups;
-    updateSummary();
     changed();
   };
   const redraw = (focusLabel?: string) => {
@@ -252,6 +244,5 @@ export function renderExamplesEditor(
       icon(undo, 'undo-2');
     }
   };
-  updateSummary();
   draw();
 }

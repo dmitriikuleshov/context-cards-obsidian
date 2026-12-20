@@ -1190,13 +1190,6 @@
 .cc-panel:not(.cc-writing-workflow) [data-cc-section='explanation'] > summary {
   margin-inline-start: calc(-1 * var(--cc-heading-outdent));
 }
-.cc-examples-total {
-  display: block;
-  font-size: 12px;
-  color: var(--cc-ex-dim);
-  margin-top: 3px;
-  margin-inline-start: var(--cc-heading-outdent);
-}
 .cc-examples-editor {
   padding: 0;
 }

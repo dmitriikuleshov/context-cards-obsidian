@@ -129,7 +129,7 @@ for (const width of [320, 736]) {
         firstUsage.locator('.cc-delete-usage'),
         page.locator('.cc-footer .cc-discard'),
       ]) {
-        await section.locator('.cc-examples-total').hover();
+        await summary.hover();
         await expect(control).toHaveCSS('border-top-width', '0px');
         await expect(control).toHaveCSS('box-shadow', 'none');
         await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -151,9 +151,7 @@ for (const width of [320, 736]) {
           .getByRole('button', { name: 'Delete usage 1, example 1', exact: true })
           .locator('[data-icon=x]'),
       ).toHaveCount(1);
-      await expect(section.locator('summary .cc-examples-total')).toHaveText(
-        '3 usages · 6 examples',
-      );
+      await expect(summary).toHaveText('Examples');
       await expect(
         section.locator('.cc-usage-toggle,.cc-example-group-header,.cc-example-folded'),
       ).toHaveCount(0);

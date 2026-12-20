@@ -123,13 +123,14 @@ test('Examples uses a native disclosure heading without a separate button or a p
   await expect(section.locator('button.cc-examples-toggle')).toHaveCount(0);
   await expect(section).not.toHaveAttribute('open');
   const show = section.locator(':scope > summary');
+  await expect(show).toHaveText('Examples');
   await show.focus();
   await show.press('Enter');
   await expect(section).toHaveAttribute('open', '');
   expect((await section.boundingBox())!.y).toBeCloseTo(position, 0);
   await section.locator(':scope > summary').press('Space');
   await expect(section).not.toHaveAttribute('open');
-  await section.locator('.cc-examples-total').click();
+  await show.click();
   await expect(section).toHaveAttribute('open', '');
   await expect(section.getByRole('button', { name: 'Clear examples', exact: true })).toHaveCount(0);
   await section.getByRole('button', { name: 'Delete usage 1', exact: true }).click();

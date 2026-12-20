@@ -95,6 +95,8 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
+- **Improved** — The Vocabulary Examples heading now shows only its title.
+
 - **Improved** — Vocabulary tags appear as removable chips in a single row. Space and Enter add tags, and long lists scroll horizontally.
 
 - **Improved** — The Vocabulary deck picker shows the deck hierarchy, searches by name or path, and scrolls long lists under a fixed search field. Refresh reloads the Anki list in place, and the picker accepts custom destinations.
