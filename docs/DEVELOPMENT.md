@@ -95,19 +95,13 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-- **Improved** — Vocabulary previews flip in 3D in both card modes. The preview switches sides instantly when reduced motion is enabled.
-- **Improved** — Vocabulary captures plain book excerpts from the editor, removing paired inline code, highlight, emphasis, and strikethrough markers while keeping the selected answer aligned.
-- **Improved** — Removed the separate **Find base word** button. Draft generation fills the editable **Word formation** field automatically.
-- **Improved** — Vocabulary answer previews show the word, pronunciation and contextual meaning first, with more compact text and expandable sections for the source, word details and examples.
-- **Improved** — The vocabulary note type in Anki hides the source footer. New exports show all answer sections in a compact layout. Existing cards keep their learning content and review schedule.
-- **Improved** — Vocabulary draft fields are read-only during preparation and become editable again when generation ends or is cancelled.
-- **Improved** — Both draft pickers sit in a slim section that scrolls with the content. The open list uses the full width and shows each draft on one line. A single draft is shown as a label. The active vocabulary tab has a darker background and a green underline.
+No unreleased changes.
 
 ## Current maintenance state
 
-- Supported release: [**0.3.45**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.45), runtime tag commit **c7deb0a**.
-- The release adds a highlighted Recall answer and a sidebar picker, a searchable Anki deck hierarchy, removable tag chips, and draft clearing with an in-sidebar confirmation and Undo. The Examples heading now shows only its title. Versioned changes are recorded in the GitHub release notes.
-- Release verification: 970 full-suite tests, all three coverage gates (355 analysis, 468 vocabulary and 175 ChatGPT tests), 102 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. Published assets and the public ZIP and manifest were verified.
+- Supported release: [**0.3.46**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.46), runtime tag commit **cfb926a**.
+- The release adds animated Vocabulary previews, compact Vocabulary answers in Anki, cleaner source excerpts, and scrollable draft navigation. Versioned changes are recorded in the GitHub release notes.
+- Release verification: 966 full-suite tests, all three coverage gates (355 analysis, 464 vocabulary and 175 ChatGPT tests), 104 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. All six published assets were verified.
 - Provider checks use generated credentials, simulated responses and real loopback sockets. Real-account sign-in/refresh/revocation was not repeated, and no cloud inference requests were made for release verification. See [Testing](TESTING.md) for boundaries.
 - No active implementation handoff. Start the next task from the current branch, Git status and the relevant source files.
 - Platform, account and live-test limitations are recorded in [Setup](SETUP.md) and [Testing](TESTING.md).
