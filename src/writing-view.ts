@@ -194,7 +194,8 @@ export class WritingView extends ItemView {
       return;
     }
     this.current = s.id;
-    const draftRow = root.createDiv({ cls: 'cc-draft-switcher' });
+    const scrollArea = root.createDiv({ cls: 'cc-panel-body' });
+    const draftRow = scrollArea.createDiv({ cls: 'cc-draft-switcher' });
     const closeDraftPicker = renderDraftPicker(
       draftRow,
       'Writing review',
@@ -224,8 +225,8 @@ export class WritingView extends ItemView {
     clear.title =
       'Clear writing drafts and cancel analysis/preparation. Existing Anki cards and saved reviews are kept.';
     clear.disabled = sessions.some((s) => s.phase === 'exporting' || s.phase === 'saving');
-    renderSourceHeading(root, s.capture.book);
-    const body = root.createDiv({ cls: 'cc-panel-body' }),
+    renderSourceHeading(scrollArea, s.capture.book);
+    const body = scrollArea.createDiv({ cls: 'cc-writing-content' }),
       busy = s.phase !== 'idle';
     if (busy) {
       const status = body.createDiv({ cls: 'cc-busy', attr: { role: 'status' } });

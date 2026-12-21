@@ -228,7 +228,7 @@ The screenshots below show the **current plugin views in the standalone preview*
 
 Read Markdown in **Reading Mode** or **Live Preview**, select a word or expression, and click **Explain word / phrase**. You can also use the Context Cards commands in Obsidian's command palette.
 
-Both modes share the **Context Cards** header, settings button and draft picker. With multiple drafts, the picker expands below the current draft. Vocabulary entries show the word and source title on separate lines, and writing entries show the source title and date. A single draft is shown as a label.
+Both modes share the **Context Cards** header, settings button and draft picker. The draft section scrolls with the content. With multiple drafts, the full-width list shows one draft per line, with the source title in Vocabulary or the date in Find mistakes. A single draft is shown as a label.
 
 The latest **four** drafts in each mode can be restored across restarts. The two lists are independent. Clearing either list keeps existing Anki notes.
 

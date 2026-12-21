@@ -118,16 +118,19 @@ test('long preview opens at the top and Edit card opens the editor at the top', 
   await page.getByRole('button', { name: 'Review 6 cards', exact: true }).click();
   const previewHeading = page.getByRole('heading', { name: 'Review your cards', exact: true });
   const content = page.locator('.cc-writing-panel > .cc-panel-body');
+  const review = content.locator('.cc-writing-content');
   await expect
     .poll(async () => {
       const box = await previewHeading.boundingBox();
       const body = await content.boundingBox();
+      const section = await review.boundingBox();
       return (
         !!box &&
         !!body &&
+        !!section &&
         (await content.evaluate((el) => el.scrollTop === 0)) &&
-        box.y >= body.y &&
-        box.y < body.y + 110 &&
+        box.y >= section.y &&
+        box.y < section.y + 110 &&
         box.y + box.height <= body.y + body.height
       );
     })
@@ -138,12 +141,14 @@ test('long preview opens at the top and Edit card opens the editor at the top', 
     .poll(async () => {
       const box = await heading.boundingBox();
       const body = await content.boundingBox();
+      const section = await review.boundingBox();
       return (
         !!box &&
         !!body &&
+        !!section &&
         (await content.evaluate((el) => el.scrollTop === 0)) &&
-        box.y >= body.y &&
-        box.y < body.y + 110 &&
+        box.y >= section.y &&
+        box.y < section.y + 110 &&
         box.y + box.height <= body.y + body.height
       );
     })

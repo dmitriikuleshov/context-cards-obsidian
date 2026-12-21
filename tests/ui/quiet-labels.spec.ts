@@ -11,7 +11,7 @@ for (const mode of ['vocabulary', 'writing']) {
     await expect(settings).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open source', exact: true })).toHaveCount(0);
     if (mode === 'vocabulary')
-      await expect(page.getByRole('group', { name: 'Draft view', exact: true })).toBeVisible();
+      await expect(page.getByRole('tablist', { name: 'Draft view', exact: true })).toBeVisible();
     await page.evaluate(() => {
       const group = document.createElement('div');
       group.setAttribute('role', 'group');

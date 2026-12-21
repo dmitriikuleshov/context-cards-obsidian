@@ -215,12 +215,12 @@ for (const width of [320, 736]) {
       );
       await section.getByRole('button', { name: 'Delete usage 2', exact: true }).click();
       await section.getByRole('button', { name: 'Undo', exact: true }).click();
-      await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+      await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
       await page.getByRole('button', { name: 'Flip card', exact: true }).click();
       const card = page.frameLocator('iframe');
       await card.getByText('Usage examples', { exact: true }).click();
       await expect(card.getByText('My manual example.', { exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
+      await page.getByRole('tab', { name: 'Edit draft', exact: true }).click();
       await expect(meaning).toHaveValue('A manually added fourth sense');
       for (let i = 0; i < 4; i++)
         await section.getByRole('button', { name: 'Delete usage 1', exact: true }).click();

@@ -82,7 +82,7 @@ try {
       clip: { x: 0, y: top, width: 680, height: Math.ceil(footer.y + footer.height) - top },
     });
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+    await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
     await page.getByRole('button', { name: 'Recognition', exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({
       path: 'docs/images/recognition.png',

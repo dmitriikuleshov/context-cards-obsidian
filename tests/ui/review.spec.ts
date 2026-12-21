@@ -245,7 +245,7 @@ test('clearing during generation warns before stopping work and preserves the pr
     host.drafts.unshift({ ...structuredClone(draft), id: 'busy', phase: 'generating' });
     view.render();
   });
-  await page.getByRole('button', { name: 'Preview cards' }).click();
+  await page.getByRole('tab', { name: 'Preview cards' }).click();
   await page.getByRole('button', { name: 'Clear drafts…' }).click();
   const prompt = page.getByRole('dialog', { name: 'Clear all 2 vocabulary drafts?' });
   await expect(prompt).toContainText('Generation will stop.');
@@ -256,8 +256,8 @@ test('clearing during generation warns before stopping work and preserves the pr
   await expect(prompt).toBeVisible();
   await prompt.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('button', { name: 'Clear drafts…' })).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Preview cards' })).toHaveAttribute(
-    'aria-pressed',
+  await expect(page.getByRole('tab', { name: 'Preview cards' })).toHaveAttribute(
+    'aria-selected',
     'true',
   );
   await expect(page.locator('.cc-draft-option')).toHaveCount(2);
@@ -300,7 +300,7 @@ test('review, edit and both expandable hints work in a real browser', async ({ p
   ).toBeVisible();
   await page.locator('[data-cc-section=explanation] > summary').click();
   await page.getByLabel('Explanation', { exact: true }).fill('Mara dismissed the warning.');
-  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   const card = page.frameLocator('iframe');
   await expect(card.getByText('Mara', { exact: false })).toBeHidden();
   await card.getByText('Show context', { exact: true }).click();
@@ -322,7 +322,7 @@ test('review, edit and both expandable hints work in a real browser', async ({ p
   await card.getByText('Word details', { exact: true }).click();
   await expect(card.getByText('Mara dismissed the warning.', { exact: true })).toBeVisible();
   await page.screenshot({ path: '.test-artifacts/recall-preview.png', fullPage: true });
-  await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
+  await page.getByRole('tab', { name: 'Edit draft', exact: true }).click();
   await page.screenshot({ path: '.test-artifacts/edit-draft.png', fullPage: true });
   await page.getByRole('button', { name: 'Add to Anki', exact: true }).click();
   await expect(page.getByText('Two cards added to Anki.', { exact: true })).toBeVisible();
@@ -370,7 +370,7 @@ test('grouped examples stay editable and appear on the card back', async ({ page
     'Remove dust or dirt',
   );
   await page.screenshot({ path: '.test-artifacts/grouped-examples.png', fullPage: true });
-  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   await page.getByRole('button', { name: 'Flip card', exact: true }).click();
   const card = page.frameLocator('iframe');
   await card.getByText('Usage examples', { exact: true }).click();
@@ -435,12 +435,12 @@ for (const width of [320, 440]) {
     await fullyShown();
     expect((await first.boundingBox())!.height).toBeLessThan(narrowHeight);
     await first.fill(labels[0]!);
-    await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+    await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
     await page.getByRole('button', { name: 'Flip card', exact: true }).click();
     const card = page.frameLocator('iframe');
     await card.getByText('Usage examples', { exact: true }).click();
     await expect(card.getByText(labels[0]!, { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
+    await page.getByRole('tab', { name: 'Edit draft', exact: true }).click();
     await page.evaluate(() => {
       const { draft, view } = (window as any).contextCardsPreview;
       draft.phase = 'saved';
@@ -482,7 +482,7 @@ test('disabled fields disappear from editor and preview while recall keeps its g
     'Usage example 1',
   ])
     await expect(page.getByLabel(name, { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   const card = page.frameLocator('iframe');
   await expect(card.getByText('Show context', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Recall', exact: true }).click();

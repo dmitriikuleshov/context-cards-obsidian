@@ -28,7 +28,7 @@ export function renderDraftPicker(
     return () => {};
   }
 
-  const panel = row.parentElement;
+  const panel = row.closest('.cc-panel');
   const document = row.ownerDocument;
   const listId = `cc-drafts-${crypto.randomUUID()}`;
   const trigger = picker.createEl('button', {
@@ -44,14 +44,15 @@ export function renderDraftPicker(
   trigger.dataset.ccField = 'draft-switcher';
   value(trigger).id = `${listId}-value`;
   trigger.createSpan({ cls: 'cc-select-chevron', attr: { 'aria-hidden': 'true' } });
-  const list = picker.createDiv({
+  const list = row.createDiv({
     cls: 'cc-draft-options',
     attr: { id: listId, role: 'group', 'aria-label': 'Drafts' },
   });
   list.hidden = true;
 
   const outside = (event: Event) => {
-    if (!picker.contains(event.target as Node)) setOpen(false);
+    const target = event.target as Node;
+    if (!picker.contains(target) && !list.contains(target)) setOpen(false);
   };
   function setOpen(open: boolean) {
     list.hidden = !open;
@@ -69,6 +70,7 @@ export function renderDraftPicker(
     });
     const text = option.createSpan({ cls: 'cc-draft-option-text' });
     text.createSpan({ cls: 'cc-draft-title', text: draft.title });
+    text.appendText(' ');
     text.createSpan({ cls: 'cc-draft-source', text: draft.description });
     option.createSpan({ cls: 'cc-draft-check', text: '✓', attr: { 'aria-hidden': 'true' } });
     option.addEventListener('click', () => {
@@ -80,7 +82,7 @@ export function renderDraftPicker(
   });
 
   trigger.addEventListener('click', () => setOpen(list.hidden));
-  picker.addEventListener('keydown', (event) => {
+  const keydown = (event: KeyboardEvent) => {
     if (event.key === 'Tab' && !list.hidden)
       document.addEventListener('focusin', outside, { once: true });
     if (event.key === 'Escape' && !list.hidden) {
@@ -101,6 +103,8 @@ export function renderDraftPicker(
           : (current + step + buttons.length) % buttons.length;
       buttons[next]?.focus();
     }
-  });
+  };
+  picker.addEventListener('keydown', keydown);
+  list.addEventListener('keydown', keydown);
   return () => setOpen(false);
 }

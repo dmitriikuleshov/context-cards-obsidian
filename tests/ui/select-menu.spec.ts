@@ -4,6 +4,7 @@ for (const mode of ['vocabulary', 'writing']) {
   test(`the ${mode} draft chooser expands in place and switches drafts from the keyboard`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 740, height: 620 });
     await page.goto(mode === 'writing' ? '/?writing=1' : '/');
     const picker = page.locator('.cc-draft-trigger');
     await expect(picker).toHaveCount(0);
@@ -14,6 +15,7 @@ for (const mode of ['vocabulary', 'writing']) {
         const second = structuredClone(session);
         second.id = 'second';
         second.capture.book = 'Second writing draft';
+        session.capture.selected += ' More selected writing. '.repeat(60);
         host.writing.sessions.push(second);
         view.render();
       } else {
@@ -30,7 +32,11 @@ for (const mode of ['vocabulary', 'writing']) {
       await picker.click();
       await expect(list).toBeVisible();
       await expect(picker).toHaveAttribute('aria-expanded', 'true');
-      expect((await list.boundingBox())!.width).toBe((await picker.boundingBox())!.width);
+      const listBounds = (await list.boundingBox())!;
+      const pickerBounds = (await picker.boundingBox())!;
+      const clearBounds = (await page.locator('.cc-clear-drafts').boundingBox())!;
+      expect(listBounds.x).toBe(pickerBounds.x);
+      expect(listBounds.x + listBounds.width).toBeCloseTo(clearBounds.x + clearBounds.width);
       expect((await following.boundingBox())!.y).toBeGreaterThan(closedPosition);
       await picker.click();
       await expect(list).toBeHidden();
@@ -41,6 +47,14 @@ for (const mode of ['vocabulary', 'writing']) {
     await picker.press('Enter');
     await expect(list).toBeVisible();
     await page.screenshot({ path: `.test-artifacts/draft-picker-${mode}-open.png` });
+    const scroll = page.locator(mode === 'writing' ? '.cc-panel-body' : '.cc-panel');
+    const footer = page.locator('.cc-footer');
+    const barBefore = (await picker.boundingBox())!.y;
+    const footerBefore = await footer.boundingBox();
+    await scroll.evaluate((el) => (el.scrollTop = 90));
+    expect((await picker.boundingBox())!.y).toBeLessThan(barBefore - 60);
+    expect(await footer.boundingBox()).toEqual(footerBefore);
+    await scroll.evaluate((el) => (el.scrollTop = 0));
     await page.keyboard.press('Escape');
     await expect(picker).toBeFocused();
     await expect(list).toBeHidden();
@@ -58,9 +72,9 @@ for (const mode of ['vocabulary', 'writing']) {
     await expect(page.locator('.cc-clear-drafts')).toBeFocused();
     if (mode === 'vocabulary') {
       await picker.click();
-      const preview = page.getByRole('button', { name: 'Preview cards', exact: true });
+      const preview = page.getByRole('tab', { name: 'Preview cards', exact: true });
       await preview.click();
-      await expect(preview).toHaveAttribute('aria-pressed', 'true');
+      await expect(preview).toHaveAttribute('aria-selected', 'true');
       await expect(list).toBeHidden();
     }
   });
@@ -207,7 +221,7 @@ for (const dark of [false, true]) {
     );
   });
 }
-test('long writing draft titles wrap within the inline chooser', async ({ page }) => {
+test('long writing draft titles fit within the one-line chooser', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.goto('/?writing=1');
   await page.evaluate(() => {
@@ -224,7 +238,8 @@ test('long writing draft titles wrap within the inline chooser', async ({ page }
   await expect(options).toHaveCount(2);
   const bounds = (await list.boundingBox())!;
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-  await expect(options.last().locator('.cc-draft-title')).toHaveCSS('white-space', 'normal');
+  await expect(options.last().locator('.cc-draft-title')).toHaveCSS('text-overflow', 'ellipsis');
+  await expect(options.last()).toHaveAccessibleName(/A very long book title/);
   await page.screenshot({ path: '.test-artifacts/draft-picker-writing-narrow.png' });
   await options.last().click();
   await expect(page.getByLabel('Writing review', { exact: true })).toContainText(

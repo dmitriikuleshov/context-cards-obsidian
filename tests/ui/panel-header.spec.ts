@@ -61,7 +61,6 @@ for (const width of [390, 1000]) {
           return {
             rowWidth: clear.right - picker.left,
             actionGap: clear.left - picker.right,
-            order: [...root.children].slice(0, 2).map((el) => el.className),
             header: geometry('.cc-panel-header'),
             brand: geometry('.cc-brand'),
             settings: geometry('.cc-panel-header > button'),

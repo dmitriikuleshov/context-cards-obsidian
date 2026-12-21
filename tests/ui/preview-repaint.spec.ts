@@ -101,7 +101,7 @@ for (const dark of [true, false]) {
       };
       requestAnimationFrame(tick);
     }, dark);
-    await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+    await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
     await expect(page.locator('iframe.is-ready')).toBeVisible();
     await page.evaluate(() => {
       const frame = document.querySelector<HTMLIFrameElement>('iframe')!;
@@ -144,8 +144,8 @@ for (const dark of [true, false]) {
       /default-src 'none'/,
     );
     for (let i = 0; i < 4; i++) {
-      await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
-      await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+      await page.getByRole('tab', { name: 'Edit draft', exact: true }).click();
+      await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
       await expect(page.locator('iframe.is-ready')).toBeVisible();
       await page.evaluate(
         () =>
@@ -170,7 +170,7 @@ test('a keyboard flip swaps sides at the turn and ignores extra clicks during it
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   await expect(page.locator('iframe.is-ready')).toBeVisible();
   const card = page.locator('.cc-preview-card');
   const side = card.locator('.cc-preview-side');
@@ -208,7 +208,7 @@ test('a keyboard flip swaps sides at the turn and ignores extra clicks during it
 test('a preview flip switches sides immediately with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Preview cards', exact: true }).click();
+  await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   await expect(page.locator('iframe.is-ready')).toBeVisible();
   const result = await page.locator('.cc-preview-card').evaluate((card) => {
     card.querySelector('button')!.click();

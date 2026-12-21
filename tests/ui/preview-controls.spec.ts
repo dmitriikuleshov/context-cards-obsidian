@@ -28,30 +28,30 @@ for (const width of [340, 1000]) {
         `,
         });
       }
-      const views = page.getByRole('group', { name: 'Draft view' });
-      const edit = views.getByRole('button', { name: 'Edit draft', exact: true });
-      const preview = views.getByRole('button', { name: 'Preview cards', exact: true });
-      await expect(edit).toHaveAttribute('aria-pressed', 'true');
-      await expect(preview).toHaveAttribute('aria-pressed', 'false');
+      const views = page.getByRole('tablist', { name: 'Draft view' });
+      const edit = views.getByRole('tab', { name: 'Edit draft', exact: true });
+      const preview = views.getByRole('tab', { name: 'Preview cards', exact: true });
+      await expect(edit).toHaveAttribute('aria-selected', 'true');
+      await expect(preview).toHaveAttribute('aria-selected', 'false');
       for (const control of [edit, preview]) {
         const bounds = (await control.boundingBox())!;
         expect(bounds.height).toBeGreaterThanOrEqual(40);
         expect(bounds.width).toBeGreaterThan(100);
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-        expect(await control.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('8px');
+        await expect(control).toHaveCSS('border-radius', '0px');
       }
-      await preview.focus();
-      await preview.press('Enter');
-      await expect(preview).toHaveAttribute('aria-pressed', 'true');
-      await expect(edit).toHaveAttribute('aria-pressed', 'false');
+      expect((await edit.boundingBox())!.width).toBeCloseTo((await preview.boundingBox())!.width);
+      await edit.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(preview).toHaveAttribute('aria-selected', 'true');
+      await expect(edit).toHaveAttribute('aria-selected', 'false');
       await expect(preview).toBeFocused();
-      expect(await edit.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
-        await preview.evaluate((el) => getComputedStyle(el).backgroundColor),
-      );
+      await expect(page.getByRole('tabpanel', { name: 'Preview cards' })).toBeVisible();
+      expect(await preview.evaluate((el) => getComputedStyle(el, '::after').height)).toBe('2px');
       await edit.click();
       await expect(edit).toBeFocused();
-      await expect(edit).toHaveAttribute('aria-pressed', 'true');
+      await expect(edit).toHaveAttribute('aria-selected', 'true');
       await preview.click();
       const modes = page.getByRole('group', { name: 'Card type' });
       const recognition = modes.getByRole('button', { name: 'Recognition', exact: true });

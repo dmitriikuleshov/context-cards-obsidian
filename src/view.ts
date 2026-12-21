@@ -13,9 +13,10 @@ import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
 import { ExamplesEditorState, renderExamplesEditor } from './examples-editor';
 
 export const VIEW_TYPE = 'context-cards-review';
+type DraftTab = 'edit' | 'preview';
 export class ReviewView extends ItemView {
   private currentId = '';
-  private tab: 'edit' | 'preview' = 'edit';
+  private tab: DraftTab = 'edit';
   private direction: 'recognition' | 'recall' = 'recognition';
   private back = false;
   private previewFrame?: HTMLIFrameElement;
@@ -227,7 +228,8 @@ export class ReviewView extends ItemView {
           this.render();
         }
         if (this.contentEl.querySelector('.cc-answer-trigger')) focusTrigger();
-        else this.contentEl.querySelector<HTMLButtonElement>('.cc-tabs .is-active')?.focus();
+        else
+          this.contentEl.querySelector<HTMLButtonElement>('.cc-tabs [aria-selected=true]')?.focus();
       },
       'cc-answer-accept',
     );
@@ -397,42 +399,40 @@ export class ReviewView extends ItemView {
       : 'Remove all drafts from this panel and cancel pending generations. Anki notes are kept.';
     const tabs = root.createDiv({
       cls: 'cc-tabs',
-      attr: { role: 'group', 'aria-label': 'Draft view' },
+      attr: { role: 'tablist', 'aria-label': 'Draft view' },
     });
-    this.button(
-      tabs,
-      'Edit draft',
-      () => {
-        this.tab = 'edit';
-        this.render();
-        this.contentEl
-          .querySelector<HTMLButtonElement>('.cc-tabs .is-active')
-          ?.focus({ preventScroll: true });
-      },
-      this.tab === 'edit' ? 'is-active' : '',
-    );
-    this.button(
-      tabs,
-      'Preview cards',
-      () => {
-        this.tab = 'preview';
-        this.back = false;
-        this.render();
-        this.contentEl
-          .querySelector<HTMLButtonElement>('.cc-tabs .is-active')
-          ?.focus({ preventScroll: true });
-      },
-      this.tab === 'preview' ? 'is-active' : '',
-    );
-    for (const [index, button] of Array.from(tabs.querySelectorAll('button')).entries()) {
-      button.setAttribute('aria-pressed', String(index === (this.tab === 'edit' ? 0 : 1)));
-      const label = button.textContent ?? '';
-      button.textContent = '';
-      setIcon(
-        button.createSpan({ attr: { 'aria-hidden': 'true' } }),
-        index === 0 ? 'pencil' : 'eye',
-      );
+    const panelId = `cc-draft-view-${crypto.randomUUID()}`;
+    const changeTab = (next: DraftTab) => {
+      this.tab = next;
+      if (next === 'preview') this.back = false;
+      this.render();
+      root
+        .querySelector<HTMLButtonElement>('.cc-tabs [aria-selected=true]')
+        ?.focus({ preventScroll: true });
+    };
+    for (const [view, label, icon] of [
+      ['edit', 'Edit draft', 'pencil'],
+      ['preview', 'Preview cards', 'eye'],
+    ] as const) {
+      const selected = this.tab === view;
+      const button = tabs.createEl('button', {
+        attr: {
+          type: 'button',
+          id: `${panelId}-${view}`,
+          role: 'tab',
+          'aria-selected': String(selected),
+          'aria-controls': panelId,
+        },
+      });
+      button.tabIndex = selected ? 0 : -1;
+      setIcon(button.createSpan({ attr: { 'aria-hidden': 'true' } }), icon);
       button.createSpan({ text: label });
+      button.addEventListener('click', () => changeTab(view));
+      button.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        changeTab(view === 'edit' ? 'preview' : 'edit');
+      });
     }
     this.warning = root.createDiv({
       cls: 'cc-warning',
@@ -508,7 +508,10 @@ export class ReviewView extends ItemView {
         void this.plugin.openSource(draft);
       });
     }
-    const body = root.createDiv({ cls: 'cc-panel-body' });
+    const body = root.createDiv({
+      cls: 'cc-panel-body',
+      attr: { role: 'tabpanel', id: panelId, 'aria-labelledby': `${panelId}-${this.tab}` },
+    });
     if (this.tab === 'preview') this.renderPreview(body, draft);
     else this.renderEditor(body, draft);
     this.footer = root.createDiv({ cls: 'cc-footer' });
