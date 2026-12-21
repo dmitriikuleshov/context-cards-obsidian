@@ -16,6 +16,7 @@ import { renderDraftPicker } from './draft-picker';
 import { DeckPicker } from './deck-picker';
 import { renderPanelHeader } from './panel-header';
 import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
+import { PreviewCard } from './preview-card';
 
 export const WRITING_VIEW = 'context-cards-writing';
 type Screen = 'review' | 'preview' | 'done';
@@ -30,11 +31,18 @@ export class WritingView extends ItemView {
   private editorValues = new Map<string, string>();
   private dropdownCleanup?: () => void;
   private deckPicker?: DeckPicker;
+  private previewCards: PreviewCard[] = [];
+  private previewAnswers = new Set<string>();
   private errorState?: { id: string; error: string; phase: WritingSession['phase'] };
   async onClose() {
     this.deckPicker?.close();
     this.dropdownCleanup?.();
     this.editorValues.clear();
+    this.closePreviewCards();
+  }
+  private closePreviewCards() {
+    for (const card of this.previewCards) card.cancelFlip();
+    this.previewCards = [];
   }
   private scrollOwner(): HTMLElement {
     return this.contentEl.querySelector<HTMLElement>('.cc-panel-body') ?? this.contentEl;
@@ -162,6 +170,8 @@ export class WritingView extends ItemView {
     this.render();
   }
   render() {
+    this.closePreviewCards();
+    if (this.screen !== 'preview') this.previewAnswers.clear();
     this.deckPicker?.close();
     this.deckPicker = undefined;
     this.dropdownCleanup?.();
@@ -568,7 +578,6 @@ export class WritingView extends ItemView {
           if (underlyingChanged) this.host.writing.editFinding(f);
           this.editing = undefined;
           this.editorValues.clear();
-          if (this.screen === 'preview' && underlyingChanged) this.screen = 'review';
           this.changed(s);
         } catch (e) {
           renderErrorFeedback(
@@ -585,17 +594,19 @@ export class WritingView extends ItemView {
     ).disabled = s.phase !== 'idle' || !!f.noteId;
   }
   private renderPreviews(body: HTMLElement, s: WritingSession) {
-    const back = this.button(body, '← Corrections', () => {
+    const corrections = this.button(body, '← Corrections', () => {
       this.screen = 'review';
       this.render();
     });
-    back.addClass('cc-writing-back');
+    corrections.addClass('cc-writing-back');
     body.createEl('h2', { text: 'Review your cards' });
     body.createEl('p', { cls: 'cc-muted', text: 'Check the question and answer before adding.' });
-    for (const [i, f] of this.selected(s).entries()) {
-      const card = body.createDiv({ cls: 'cc-writing-preview' }),
-        row = card.createDiv({ cls: 'cc-writing-row' });
-      row.createEl('h3', { text: `Card ${i + 1} · ${writingCorrectionTitle(f)}` });
+    const selected = this.selected(s);
+    for (const [i, f] of selected.entries()) {
+      const card = body.createEl('article', { cls: 'cc-writing-preview' });
+      const heading = card.createEl('h3', { text: `Card ${i + 1}` });
+      heading.id = `cc-writing-preview-${crypto.randomUUID()}`;
+      card.setAttribute('aria-labelledby', heading.id);
       if (f.noteId)
         card.createEl('p', {
           cls: 'cc-writing-success',
@@ -603,18 +614,31 @@ export class WritingView extends ItemView {
         });
       try {
         const fields = writingPracticeFields(f);
-        card.createEl('p', {
-          cls: 'cc-muted',
+        const showSide = (answer: boolean) => {
+          front.hidden = answer;
+          back.hidden = !answer;
+        };
+        const preview = new PreviewCard(card, (answer) => {
+          if (answer) this.previewAnswers.add(f.id);
+          else this.previewAnswers.delete(f.id);
+          showSide(answer);
+        });
+        this.previewCards.push(preview);
+        const front = preview.element.createDiv({ cls: 'cc-writing-card-face' });
+        front.createDiv({
+          cls: 'cc-writing-card-instruction',
           text:
             f.card!.kind === 'gap' ? 'Fill in the missing word' : 'Correct the highlighted part',
         });
         // These fields come from the escaping/validation shared with the real Anki note.
-        card.createDiv({ cls: 'cc-writing-question' }).innerHTML = fields.Question!;
-        card.createEl('hr');
-        card.createEl('p', { cls: 'cc-muted', text: 'Answer' });
-        card.createDiv({ cls: 'cc-writing-answer' }).innerHTML = fields.Corrected!;
-        card.createEl('p', { text: f.card!.explanation });
-        if (f.card!.tip) card.createEl('p', { cls: 'cc-muted', text: f.card!.tip });
+        front.createDiv({ cls: 'cc-writing-question' }).innerHTML = fields.Question!;
+        const back = preview.element.createDiv({ cls: 'cc-writing-card-face' });
+        back.createDiv({ cls: 'cc-writing-answer' }).innerHTML = fields.Corrected!;
+        back.createEl('p', { text: f.card!.explanation });
+        if (f.card!.tip) back.createEl('p', { cls: 'cc-muted', text: f.card!.tip });
+        const answer = this.previewAnswers.has(f.id);
+        preview.showSide(answer);
+        showSide(answer);
       } catch (e) {
         renderErrorFeedback(
           card.createDiv(),
@@ -623,13 +647,8 @@ export class WritingView extends ItemView {
           'validation',
         );
       }
-      const edit = this.button(card, 'Edit card', () => {
-        this.openEditor(f);
-      });
-      edit.addClass('cc-writing-edit-card');
-      edit.disabled = s.phase !== 'idle' || !!f.noteId;
     }
-    if (!this.selected(s).length)
+    if (!selected.length)
       body.createEl('p', { text: 'No cards selected. Return to corrections to keep one.' });
   }
   private renderFooter(root: HTMLElement, s: WritingSession) {

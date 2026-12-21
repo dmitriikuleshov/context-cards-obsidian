@@ -661,10 +661,6 @@
 .cc-writing-workflow .cc-spinner {
   flex-shrink: 0;
 }
-.cc-writing-row > * {
-  min-width: 0;
-  max-width: 100%;
-}
 .cc-writing-workflow .cc-writing-change del,
 .cc-writing-workflow .cc-writing-change ins {
   min-width: 0;
@@ -673,13 +669,6 @@
 .cc-writing-workflow h3 {
   font-size: 14px;
   margin: 0;
-}
-.cc-writing-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 .cc-writing-text {
   white-space: pre-wrap;
@@ -835,19 +824,27 @@
   outline-offset: 2px;
 }
 .cc-writing-preview {
-  border: 1px solid var(--cc-line);
-  border-radius: 10px;
   margin: 18px 0;
-  padding: 18px;
+}
+.cc-writing-workflow .cc-writing-preview > h3 {
+  margin-bottom: 8px;
 }
 .cc-writing-workflow .cc-writing-back {
   display: block;
   margin-bottom: 18px;
 }
-.cc-writing-workflow .cc-writing-edit-card {
-  display: block;
-  width: 100%;
-  margin-top: 20px;
+.cc-writing-card-face {
+  min-height: 160px;
+  padding: 16px 20px 20px;
+}
+.cc-writing-card-instruction {
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cc-writing-card-face > :last-child {
+  margin-bottom: 0;
 }
 .cc-writing-question,
 .cc-writing-answer {
@@ -859,6 +856,10 @@
 .cc-writing-question mark {
   background: color-mix(in srgb, var(--cc-accent) 15%, transparent);
   color: var(--text-normal);
+}
+.cc-writing-question summary {
+  color: var(--cc-answer);
+  cursor: pointer;
 }
 .cc-writing-answer,
 .cc-writing-success {

@@ -124,9 +124,7 @@ test('keyboard word navigation and the checkbox retain focus after redraws', asy
   await checkbox.press('Space');
   await expect(checkbox).toBeChecked();
 });
-test('long preview opens at the top and Edit card opens the editor at the top', async ({
-  page,
-}) => {
+test('a long preview opens at the top and returns to the corrections editor', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 560 });
   await page.goto('/?writing=1');
   await page.evaluate(() => {
@@ -159,7 +157,12 @@ test('long preview opens at the top and Edit card opens the editor at the top', 
       );
     })
     .toBe(true);
-  await page.getByRole('button', { name: 'Edit card', exact: true }).last().click();
+  await page
+    .getByRole('button', { name: 'Flip card', exact: true })
+    .last()
+    .scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: '← Corrections', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   const heading = page.getByRole('heading', { name: 'Edit correction', exact: true });
   await expect
     .poll(async () => {
@@ -179,17 +182,21 @@ test('long preview opens at the top and Edit card opens the editor at the top', 
     .toBe(true);
   await expect(page.getByLabel('Correction', { exact: true })).toBeVisible();
 });
-test('saving only card feedback returns to previews without another preparation step', async ({
+test('saved card feedback appears on the answer without another preparation step', async ({
   page,
 }) => {
   await page.goto('/?writing=1');
   await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
-  await page.getByRole('button', { name: 'Edit card', exact: true }).first().click();
+  await page.getByRole('button', { name: '← Corrections', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.locator('[data-writing-section=edit-details]>summary').click();
   await page.locator('[data-writing-section=card-fields]>summary').click();
   await page.getByLabel('Card explanation', { exact: true }).fill('My saved explanation.');
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await page.evaluate(() => ((window as any).writingPreview.controls.failGenerate = true));
+  await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Review your cards', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Flip card', exact: true }).first().click();
   await expect(page.getByText('My saved explanation.', { exact: true })).toBeVisible();
 });
 for (const size of [
@@ -316,8 +323,8 @@ for (const size of [
     await reachable(page.getByRole('button', { name: 'Recheck selection', exact: true }));
     await page.locator('[data-writing-section=options]>summary').click();
     await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
-    for (const edit of await page.getByRole('button', { name: 'Edit card', exact: true }).all())
-      await reachable(edit);
+    for (const flip of await page.getByRole('button', { name: 'Flip card', exact: true }).all())
+      await reachable(flip);
     await reachable(page.getByRole('button', { name: 'Add 2 cards to Anki', exact: true }));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

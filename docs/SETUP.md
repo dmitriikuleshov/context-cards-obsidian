@@ -368,10 +368,10 @@ Under **More details**, you can change the exercise type or inspect other feedba
 ### Review and export
 
 1. Click **Review N cards** to prepare exercises for the corrections you selected.
-2. Check each question and answer. **Edit card** opens the editor; **← Corrections** returns to the highlighted paragraph so you can change your selection.
+2. Click **Flip card** on each exercise to reveal its answer. Use **← Corrections** to return to the highlighted paragraph and edit a correction or change your selection.
 3. Open **Deck** in the bottom bar to search for an Anki deck or use a new name. Click **Add N cards to Anki** to export the cards and save the Markdown review.
 
-![Prepared writing exercise with question, answer, Edit card and Add 1 card to Anki](images/writing-card.png)
+![Prepared writing exercise with a Flip card button and Add 1 card to Anki](images/writing-card.png)
 
 **Options → Recheck selection** analyses the text again and replaces unexported suggestions and exercises. Rechecking is disabled after a finding has been exported; use a fresh selection for new work. When all corrections are excluded, **Finish review** completes the review without exporting cards.
 
