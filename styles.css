@@ -22,9 +22,6 @@
 .cc-panel:not(.cc-writing-workflow) > * {
   flex-shrink: 0;
 }
-.cc-panel:not(.cc-writing-workflow) > .cc-panel-body {
-  flex-grow: 1;
-}
 .cc-panel:not(.cc-writing-workflow) > .cc-footer {
   margin-top: auto;
   position: sticky;
@@ -326,10 +323,10 @@
   white-space: nowrap;
 }
 .cc-tabs {
+  --cc-tab-active: color-mix(in srgb, var(--background-primary) 82%, black);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 8px 20px 16px;
-  border-bottom: 1px solid var(--cc-line);
+  margin: 8px 20px 0;
 }
 .cc-panel .cc-tabs > button {
   position: relative;
@@ -340,9 +337,10 @@
   min-width: 0;
   min-height: 40px;
   height: auto;
-  padding: 5px 4px 9px;
-  border: 0;
-  border-radius: 0;
+  padding: 5px 4px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
   box-shadow: none;
   background: transparent;
   color: var(--text-muted);
@@ -359,16 +357,20 @@
   box-shadow: none;
 }
 .cc-panel .cc-tabs > button[aria-selected='true'] {
-  background: color-mix(in srgb, var(--background-primary) 82%, black);
+  background: var(--cc-tab-active);
+  border-color: var(--cc-accent);
   font-weight: 650;
 }
 .cc-tabs > [aria-selected='true']::after {
+  /* Cover the frame's top edge where it joins the active tab. */
   content: '';
   position: absolute;
+  z-index: 1;
   inset-inline: 0;
   bottom: -1px;
-  height: 2px;
-  background: var(--cc-accent);
+  height: 1px;
+  background: var(--cc-tab-active);
+  pointer-events: none;
 }
 .cc-panel .cc-tabs > button:focus-visible {
   outline: 2px solid var(--cc-accent);
@@ -384,6 +386,15 @@
 }
 .cc-panel-body {
   padding: 0 20px 16px;
+}
+.cc-panel-body.cc-draft-frame {
+  margin: 0 8px 12px;
+  padding: 16px 11px;
+  border: 1px solid var(--cc-accent);
+  border-radius: 10px;
+}
+.cc-draft-frame > :is(.cc-warning.is-visible, .cc-busy, .cc-suggestion, .cc-success) {
+  margin-inline: 0;
 }
 .cc-field {
   margin-bottom: 17px;

@@ -31,9 +31,14 @@ for (const width of [340, 1000]) {
       const views = page.getByRole('tablist', { name: 'Draft view' });
       const edit = views.getByRole('tab', { name: 'Edit draft', exact: true });
       const preview = views.getByRole('tab', { name: 'Preview cards', exact: true });
+      const tabPanel = page.getByRole('tabpanel');
+      const frameColor = await tabPanel.evaluate((el) => getComputedStyle(el).borderTopColor);
       await expect(edit).toHaveAttribute('aria-selected', 'true');
       await expect(preview).toHaveAttribute('aria-selected', 'false');
       await expect(preview).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(tabPanel).toHaveCSS('border-top-style', 'solid');
+      await expect(edit).toHaveCSS('border-top-color', frameColor);
+      await expect(preview).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
       const activeBackground = await edit.evaluate((el) => getComputedStyle(el).backgroundColor);
       expect(activeBackground).not.toBe('rgba(0, 0, 0, 0)');
       for (const control of [edit, preview]) {
@@ -42,7 +47,7 @@ for (const width of [340, 1000]) {
         expect(bounds.width).toBeGreaterThan(100);
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-        await expect(control).toHaveCSS('border-radius', '0px');
+        expect(bounds.y + bounds.height).toBeCloseTo((await tabPanel.boundingBox())!.y);
       }
       expect((await edit.boundingBox())!.width).toBeCloseTo((await preview.boundingBox())!.width);
       await edit.focus();
@@ -53,7 +58,14 @@ for (const width of [340, 1000]) {
       await expect(edit).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(preview).toBeFocused();
       await expect(page.getByRole('tabpanel', { name: 'Preview cards' })).toBeVisible();
-      expect(await preview.evaluate((el) => getComputedStyle(el, '::after').height)).toBe('2px');
+      await expect(preview).toHaveCSS('border-top-color', frameColor);
+      await expect(preview).toHaveCSS('border-left-color', frameColor);
+      await expect(preview).toHaveCSS('border-right-color', frameColor);
+      await expect(preview).toHaveCSS('border-bottom-width', '0px');
+      await expect(edit).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      expect(await preview.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).toBe(
+        activeBackground,
+      );
       await edit.click();
       await expect(edit).toBeFocused();
       await expect(edit).toHaveAttribute('aria-selected', 'true');
