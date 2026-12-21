@@ -328,7 +328,7 @@
 .cc-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 8px 20px 16px;
+  margin: 8px 0 16px;
   border-bottom: 1px solid var(--cc-line);
 }
 .cc-panel .cc-tabs > button {
