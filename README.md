@@ -69,7 +69,7 @@ The recall exercise uses the **original source form**. If the book says “brush
 - **Keep the source close.** Review the surrounding passage and jump back to the book.
 - **Organise by book.** Use a separate subdeck for each Markdown file, or choose your own destination.
 - **Check before exporting.** Preview both exercises and edit the draft before it reaches Anki.
-- **See what is selected.** Rounded **Edit draft / Preview cards** controls separate editing from card previews; dropdowns open and close with a click.
+- **See what is selected.** The active **Edit draft** or **Preview cards** tab has a darker background and a green underline. Drafts appear in a full-width list that scrolls with the sidebar content.
 - **Recover without losing your place.** Errors identify the service and explain what to check. New failures scroll into view, while retries keep the error panel and action-bar layout stable.
 - **Pick up where you left off.** The last four drafts in each mode can survive an Obsidian restart.
 - **Mark words as you go.** Optionally format captured words as inline code in the source Markdown.
