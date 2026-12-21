@@ -53,6 +53,15 @@ test('clearing the only draft leaves an empty state without a clearing button', 
   await expect(page.getByRole('heading', { name: 'No writing drafts', exact: true })).toBeVisible();
   await expect(page.locator('.cc-draft-switcher')).toHaveCount(0);
 });
+test('the writing review shows the correction without duplicate labels', async ({ page }) => {
+  await expect(page.getByText('My story', { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Review your writing' })).toBeVisible();
+  await expect(page.getByText(/^\d+ suggestions$/)).toHaveCount(0);
+  await expect(page.getByText('Click a highlighted word to review its correction.')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'wrote → written', exact: true })).toHaveCount(0);
+  await expect(page.locator('.cc-writing-change')).toHaveText('wrote→written');
+  await expect(choice(page)).toBeVisible();
+});
 test('Edit and the labeled checkbox change inclusion without navigation or generation', async ({
   page,
 }) => {
@@ -61,7 +70,7 @@ test('Edit and the labeled checkbox change inclusion without navigation or gener
   await expect(button(page, 'Undo')).toHaveCount(0);
   await choice(page).check();
   await expect(choice(page)).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'wrote → written', exact: true })).toBeVisible();
+  await expect(page.locator('.cc-writing-change')).toHaveText('wrote→written');
   expect(
     await page.evaluate(() => (window as any).writingPreview.session.findings[0].card),
   ).toBeUndefined();
@@ -71,7 +80,7 @@ test('Edit and the labeled checkbox change inclusion without navigation or gener
   await expect(choice(page)).toBeVisible();
   await expect(word(page, 'wrote')).not.toHaveClass(/is-kept/);
   await expect(button(page, 'Review cards')).toBeDisabled();
-  await expect(page.getByRole('heading', { name: 'wrote → written', exact: true })).toBeVisible();
+  await expect(page.locator('.cc-writing-change')).toHaveText('wrote→written');
   await page.evaluate(() => {
     const p = (window as any).writingPreview;
     p.session.findings = p.session.findings.slice(0, 1);
@@ -127,7 +136,7 @@ test('an overlapping style finding never masks the capitalization card or gives 
     p.view.show(s);
   });
   await page.locator('.cc-writing-word').filter({ hasText: 'english' }).click();
-  await expect(page.getByRole('heading', { name: 'english → English', exact: true })).toBeVisible();
+  await expect(page.locator('.cc-writing-change')).toHaveText('english→English');
   await expect(
     page.getByText('Names of languages are capitalized.', { exact: true }),
   ).toBeVisible();

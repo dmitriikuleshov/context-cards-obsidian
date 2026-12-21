@@ -301,20 +301,6 @@
     var(--background-primary)
   );
 }
-.cc-source-heading {
-  padding: 6px 20px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.cc-source-heading > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .cc-panel button.cc-link-button {
   padding: 0;
   border: 0;
@@ -788,11 +774,6 @@
 .cc-writing-content .cc-section[open] > summary {
   margin-bottom: 16px;
 }
-.cc-writing-instruction {
-  color: var(--text-muted);
-  font-size: 12px;
-  margin: 14px 0 8px;
-}
 .cc-writing-change {
   display: flex;
   gap: 12px;
@@ -1046,10 +1027,6 @@
 /* Quiet editing layout: content first, help on demand. */
 .cc-panel-header {
   padding: 14px 20px 10px;
-}
-.cc-source-heading {
-  font-size: 12px;
-  padding-bottom: 10px;
 }
 .cc-panel button.cc-link-button {
   font-size: 12px;

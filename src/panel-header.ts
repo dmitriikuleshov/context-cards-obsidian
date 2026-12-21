@@ -1,6 +1,6 @@
 import { setIcon } from 'obsidian';
 
-/** Both modes share the same brand, settings control and source-row markup. */
+/** Both modes share the brand and settings control. */
 export function renderPanelHeader(root: HTMLElement, openSettings: () => void) {
   const header = root.createDiv({ cls: 'cc-panel-header' });
   const brand = header.createDiv({ cls: 'cc-brand' });
@@ -12,9 +12,4 @@ export function renderPanelHeader(root: HTMLElement, openSettings: () => void) {
   });
   setIcon(settings, 'settings-2');
   settings.addEventListener('click', openSettings);
-}
-
-export function renderSourceHeading(root: HTMLElement, book: string) {
-  const source = root.createDiv({ cls: 'cc-source-heading' });
-  source.createSpan({ text: book });
 }

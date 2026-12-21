@@ -26,7 +26,7 @@ for (const mode of ['vocabulary', 'writing']) {
     }, mode);
     const list = page.getByRole('group', { name: 'Drafts', exact: true });
     const label = await picker.textContent();
-    const following = page.locator(mode === 'writing' ? '.cc-source-heading' : '.cc-tabs');
+    const following = page.locator(mode === 'writing' ? '.cc-writing-content' : '.cc-tabs');
     const closedPosition = (await following.boundingBox())!.y;
     for (let i = 0; i < 3; i++) {
       await picker.click();

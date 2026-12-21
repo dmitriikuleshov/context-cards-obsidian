@@ -14,7 +14,7 @@ import { writingHighlights } from './writing-workflow';
 import { enhanceSelects } from './select-menu';
 import { renderDraftPicker } from './draft-picker';
 import { DeckPicker } from './deck-picker';
-import { renderPanelHeader, renderSourceHeading } from './panel-header';
+import { renderPanelHeader } from './panel-header';
 import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
 
 export const WRITING_VIEW = 'context-cards-writing';
@@ -226,7 +226,6 @@ export class WritingView extends ItemView {
     clear.title =
       'Clear writing drafts and cancel analysis/preparation. Existing Anki cards and saved reviews are kept.';
     clear.disabled = sessions.some((s) => s.phase === 'exporting' || s.phase === 'saving');
-    renderSourceHeading(scrollArea, s.capture.book);
     const body = scrollArea.createDiv({ cls: 'cc-writing-content' }),
       busy = s.phase !== 'idle';
     if (busy) {
@@ -314,15 +313,7 @@ export class WritingView extends ItemView {
   private renderReview(body: HTMLElement, s: WritingSession) {
     const busy = s.phase !== 'idle',
       f = this.active(s);
-    const heading = body.createDiv({ cls: 'cc-writing-row' });
-    heading.createEl('h2', { text: 'Review your writing' });
-    if (s.analysed)
-      heading.createSpan({ cls: 'cc-muted', text: `${s.findings.length} suggestions` });
-    if (s.findings.length)
-      body.createEl('p', {
-        cls: 'cc-writing-instruction',
-        text: 'Click a highlighted word to review its correction.',
-      });
+    body.createEl('h2', { text: 'Review your writing' });
     const text = body.createDiv({
       cls: 'cc-writing-text',
       attr: { 'aria-label': 'Original selected text' },
@@ -369,8 +360,6 @@ export class WritingView extends ItemView {
     body.createDiv({ cls: 'cc-writing-legend', text: '✓ Card selected     – Not selected' });
     body.createEl('hr');
     if (!f) return;
-    const row = body.createDiv({ cls: 'cc-writing-row' });
-    row.createEl('h3', { text: writingCorrectionTitle(f) });
     const change = body.createDiv({ cls: 'cc-writing-change' });
     change.createEl('del', { text: f.before });
     change.createSpan({ text: '→', attr: { 'aria-hidden': 'true' } });
