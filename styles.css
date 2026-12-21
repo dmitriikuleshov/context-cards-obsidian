@@ -301,20 +301,6 @@
     var(--background-primary)
   );
 }
-.cc-source-heading {
-  padding: 6px 20px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.cc-source-heading > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .cc-panel button.cc-link-button {
   padding: 0;
   border: 0;
@@ -328,7 +314,7 @@
 .cc-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 8px 20px 16px;
+  margin: 8px 0 16px;
   border-bottom: 1px solid var(--cc-line);
 }
 .cc-panel .cc-tabs > button {
@@ -632,12 +618,8 @@
 .cc-writing-choices > select {
   max-width: 100%;
 }
-.cc-writing-panel .cc-section {
+.cc-writing-content .cc-section {
   margin: 16px 0;
-}
-.cc-writing-panel .cc-footer-actions > .cc-link-button {
-  flex: 0 0 auto;
-  padding: 0 12px;
 }
 .cc-writing-workflow h2 {
   font-size: 21px;
@@ -679,10 +661,6 @@
 .cc-writing-workflow .cc-spinner {
   flex-shrink: 0;
 }
-.cc-writing-row > * {
-  min-width: 0;
-  max-width: 100%;
-}
 .cc-writing-workflow .cc-writing-change del,
 .cc-writing-workflow .cc-writing-change ins {
   min-width: 0;
@@ -691,13 +669,6 @@
 .cc-writing-workflow h3 {
   font-size: 14px;
   margin: 0;
-}
-.cc-writing-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 .cc-writing-text {
   white-space: pre-wrap;
@@ -747,7 +718,7 @@
   border-top: 1px solid var(--cc-line);
   margin: 24px 0;
 }
-.cc-writing-workflow .cc-writing-button {
+.cc-writing-workflow .cc-writing-button:where(:not(.cc-footer-actions > button)) {
   border: 1px solid var(--background-modifier-border);
   border-radius: 7px;
   background: var(--interactive-normal, var(--background-secondary));
@@ -760,7 +731,8 @@
   white-space: normal;
   line-height: 1.4;
 }
-.cc-writing-workflow .cc-writing-button:not(.mod-cta):hover {
+.cc-writing-workflow
+  .cc-writing-button:where(:not(.cc-footer-actions > button)):not(.mod-cta):hover {
   background: var(--interactive-hover, var(--background-secondary));
   border-color: var(--cc-accent);
 }
@@ -777,7 +749,7 @@
 .cc-writing-workflow button.cc-writing-word:hover {
   background: color-mix(in srgb, var(--cc-accent) 28%, var(--background-primary));
 }
-.cc-writing-workflow .cc-section > summary {
+.cc-writing-content .cc-section > summary {
   border: 1px solid var(--cc-line);
   border-radius: 7px;
   padding: 9px 12px;
@@ -785,16 +757,11 @@
   color: var(--text-normal);
   cursor: pointer;
 }
-.cc-writing-workflow .cc-section > summary:hover {
+.cc-writing-content .cc-section > summary:hover {
   border-color: var(--cc-accent);
 }
-.cc-writing-workflow .cc-section[open] > summary {
+.cc-writing-content .cc-section[open] > summary {
   margin-bottom: 16px;
-}
-.cc-writing-instruction {
-  color: var(--text-muted);
-  font-size: 12px;
-  margin: 14px 0 8px;
 }
 .cc-writing-change {
   display: flex;
@@ -857,19 +824,27 @@
   outline-offset: 2px;
 }
 .cc-writing-preview {
-  border: 1px solid var(--cc-line);
-  border-radius: 10px;
   margin: 18px 0;
-  padding: 18px;
+}
+.cc-writing-workflow .cc-writing-preview > h3 {
+  margin-bottom: 8px;
 }
 .cc-writing-workflow .cc-writing-back {
   display: block;
   margin-bottom: 18px;
 }
-.cc-writing-workflow .cc-writing-edit-card {
-  display: block;
-  width: 100%;
-  margin-top: 20px;
+.cc-writing-card-face {
+  min-height: 160px;
+  padding: 16px 20px 20px;
+}
+.cc-writing-card-instruction {
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cc-writing-card-face > :last-child {
+  margin-bottom: 0;
 }
 .cc-writing-question,
 .cc-writing-answer {
@@ -882,53 +857,33 @@
   background: color-mix(in srgb, var(--cc-accent) 15%, transparent);
   color: var(--text-normal);
 }
+.cc-writing-question summary {
+  color: var(--cc-answer);
+  cursor: pointer;
+}
 .cc-writing-answer,
 .cc-writing-success {
   color: var(--cc-answer);
 }
-.cc-writing-footer-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 .cc-writing-destination .cc-deck-row {
-  padding-right: 78px;
-}
-.cc-writing-destination .cc-destination-tools {
-  margin: 0;
-}
-.cc-writing-destination .cc-destination-tools > summary {
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  margin: 0;
-  color: var(--text-muted);
+  padding-inline-end: 78px;
 }
 .cc-writing-footer-actions > span {
-  flex: 1 1 120px;
-  max-width: 100%;
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
 }
 .cc-writing-workflow .cc-writing-error {
   white-space: pre-wrap;
 }
-.cc-writing-workflow .cc-footer button {
-  white-space: normal;
-  height: auto;
-}
 @media (max-height: 640px) {
   .cc-panel .cc-footer {
     position: static;
-  }
-}
-@media (max-width: 420px) {
-  .cc-writing-footer-actions > button {
-    width: 100%;
   }
 }
 .cc-writing-select {
@@ -1074,10 +1029,6 @@
 .cc-panel-header {
   padding: 14px 20px 10px;
 }
-.cc-source-heading {
-  font-size: 12px;
-  padding-bottom: 10px;
-}
 .cc-panel button.cc-link-button {
   font-size: 12px;
 }
@@ -1165,7 +1116,8 @@
 .cc-context-field {
   margin-bottom: 20px;
 }
-.cc-context-field > h3 {
+.cc-context-field > h3,
+.cc-examples > h3 {
   margin: 0 0 7px;
   color: var(--text-muted);
   font: 600 12px/1.5 var(--font-interface);
@@ -1285,7 +1237,6 @@
   --cc-ex-line: #dedede;
   --cc-ex-focus: #6f8454;
   --cc-ex-danger: #b64141;
-  --cc-heading-outdent: 12px;
   --cc-ex-card: color-mix(in srgb, var(--cc-ex-ink) 3%, var(--cc-ex-bg));
 }
 .theme-dark .cc-panel:not(.cc-writing-workflow) {
@@ -1307,25 +1258,6 @@
   font: 14px/1.6 var(--font-interface);
   container-type: inline-size;
   container-name: cc-examples;
-}
-.cc-panel .cc-examples.cc-teaching-section > summary {
-  display: list-item;
-  padding: 0;
-  margin: 0;
-  color: var(--cc-ex-dim);
-  font: inherit;
-  font-size: 13px;
-  margin-inline-start: calc(-1 * var(--cc-heading-outdent));
-  cursor: pointer;
-}
-.cc-panel .cc-examples[open] > summary {
-  margin-bottom: 12px;
-}
-.cc-examples-title {
-  display: inline;
-}
-.cc-panel:not(.cc-writing-workflow) [data-cc-section='explanation'] > summary {
-  margin-inline-start: calc(-1 * var(--cc-heading-outdent));
 }
 .cc-examples-editor {
   padding: 0;
@@ -1593,18 +1525,6 @@
   display: none !important;
 }
 
-.cc-teaching-section {
-  margin: 18px 0;
-}
-.cc-teaching-section > summary {
-  color: var(--text-muted);
-  font-size: 13px;
-  padding: 4px 0;
-}
-.cc-teaching-section[open] > summary {
-  margin-bottom: 12px;
-  color: var(--text-normal);
-}
 .cc-destination {
   position: relative;
   margin-bottom: 10px;
@@ -1625,11 +1545,6 @@
 .cc-deck-icon svg {
   width: 16px;
   height: 16px;
-}
-.cc-deck-row .cc-field {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
 }
 .cc-deck-row input {
   width: 100%;
@@ -2090,27 +2005,6 @@ button.cc-select-button:disabled {
 }
 .cc-select-menu-host .menu-item.is-checked .menu-item-icon {
   color: var(--cc-accent, #82966b);
-}
-.suggestion-container:has(.cc-deck-suggestion) {
-  max-width: calc(100vw - 24px);
-  max-height: min(360px, calc(100vh - 24px));
-  overflow-y: auto;
-  padding: 5px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 11px;
-  background: var(--background-primary);
-  box-shadow: 0 8px 28px rgb(0 0 0 / 22%);
-}
-.cc-deck-suggestion {
-  padding: 9px 10px;
-  border-radius: 6px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font: 13px/1.4 var(--font-interface);
-}
-.cc-deck-suggestion.is-selected,
-.cc-deck-suggestion:hover {
-  background: color-mix(in srgb, #82966b 16%, var(--background-primary));
 }
 @media (prefers-reduced-motion: reduce) {
   button.cc-select-button,

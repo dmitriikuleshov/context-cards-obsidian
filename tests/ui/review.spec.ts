@@ -38,11 +38,9 @@ test('post-export actions remain clickable, signal an Anki request and route bac
   await expect(page.getByLabel('Word or expression', { exact: true })).toBeDisabled();
   await page.screenshot({ path: '.test-artifacts/post-export-actions.png' });
 });
-test('compact sections retain all fields and context editing actions', async ({ page }) => {
+test('draft fields and context editing actions fit a narrow sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 850 });
   await page.goto('/');
-  await page.locator('[data-cc-section=explanation] > summary').click();
-  await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
   for (const name of [
     'Grammar',
     'American IPA',
@@ -298,7 +296,6 @@ test('review, edit and both expandable hints work in a real browser', async ({ p
   await expect(
     passage.getByRole('button', { name: 'Change answer: brushed off', exact: true }),
   ).toBeVisible();
-  await page.locator('[data-cc-section=explanation] > summary').click();
   await page.getByLabel('Explanation', { exact: true }).fill('Mara dismissed the warning.');
   await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   const card = page.frameLocator('iframe');
@@ -333,7 +330,6 @@ test('regeneration preserves edits until accepted, including in a narrow sidebar
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.locator('[data-cc-section=explanation] > summary').click();
   await page.getByLabel('Explanation', { exact: true }).fill('My own explanation.');
   await page.getByRole('button', { name: 'Regenerate', exact: true }).click();
   await expect(page.getByLabel('Explanation', { exact: true })).toHaveValue('My own explanation.');
@@ -363,7 +359,6 @@ test('grouped examples stay editable and appear on the card back', async ({ page
     ];
     view.render();
   });
-  await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
   await page.getByLabel('Meaning / usage 2', { exact: true }).fill('Remove dust or dirt');
   await page.getByLabel('Usage 2, example 1', { exact: true }).fill('She brushed off the dirt.');
   await expect(page.getByLabel('Meaning / usage 2', { exact: true })).toHaveValue(
@@ -397,7 +392,6 @@ for (const width of [320, 440]) {
       draft.examples = draft.exampleGroups.flatMap((g: any) => g.examples);
       view.render();
     }, labels);
-    await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
     const first = page.getByLabel('Meaning / usage 1', { exact: true });
     const second = page.getByLabel('Meaning / usage 2', { exact: true });
     const fullyShown = async () => {
@@ -419,7 +413,7 @@ for (const width of [320, 440]) {
     await fullyShown();
     const narrowHeight = (await first.boundingBox())!.height;
     await page
-      .locator('[data-cc-section=examples]')
+      .locator('.cc-examples')
       .evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await page.screenshot({ path: `.test-artifacts/usage-meaning-${width}.png` });
     await page.setViewportSize({ width: 700, height: 900 });
@@ -482,6 +476,7 @@ test('disabled fields disappear from editor and preview while recall keeps its g
     'Usage example 1',
   ])
     await expect(page.getByLabel(name, { exact: true })).toBeHidden();
+  await expect(page.getByLabel('Usage notes', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
   const card = page.frameLocator('iframe');
   await expect(card.getByText('Show context', { exact: true })).toHaveCount(0);
@@ -494,27 +489,26 @@ test('disabled fields disappear from editor and preview while recall keeps its g
   await expect(card.getByText('Book excerpt', { exact: true })).toHaveCount(0);
 });
 
-test('opening teaching sections reveals their content above the footer', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 720 });
-  await page.goto('/');
-  for (const key of ['explanation', 'examples']) {
-    const summary = page.locator(`[data-cc-section=${key}] > summary`);
-    if (key === 'examples')
-      await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
-    else await summary.click();
-    const section = page.locator(`[data-cc-section=${key}]`);
-    await expect
-      .poll(async () => {
-        const rect = await section.boundingBox();
-        const footer = await page.locator('.cc-footer').boundingBox();
-        return (
-          !!rect &&
-          !!footer &&
-          (key === 'explanation' ? rect.y >= -2 && rect.y + 100 < footer.y : rect.y < footer.y)
-        );
-      })
-      .toBe(true);
-  }
-  await expect(page.locator('.cc-destination-tools')).toHaveCSS('border-top-width', '0px');
-  await page.screenshot({ path: '.test-artifacts/expanded-section-scroll.png' });
-});
+for (const width of [390, 740]) {
+  test(`explanation and usage notes are directly editable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto('/');
+    const explanation = page.getByRole('textbox', { name: 'Explanation', exact: true });
+    const notes = page.getByRole('textbox', { name: 'Usage notes', exact: true });
+    const example = page.getByRole('textbox', { name: 'Usage example 1', exact: true });
+    await expect(explanation).toBeVisible();
+    await expect(notes).toBeVisible();
+    await explanation.press('Tab');
+    await expect(notes).toBeFocused();
+    await notes.fill('brush off a warning\nbrush off a suggestion');
+    await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
+    await page.getByRole('tab', { name: 'Edit draft', exact: true }).click();
+    await expect(notes).toHaveValue('brush off a warning\nbrush off a suggestion');
+    await expect(example).toBeVisible();
+    await notes.scrollIntoViewIfNeeded();
+    await page
+      .locator('#panel')
+      .screenshot({ path: `.test-artifacts/draft-teaching-fields-${width}.png` });
+    await expect(page.locator('.cc-destination-tools')).toHaveCSS('border-top-width', '0px');
+  });
+}

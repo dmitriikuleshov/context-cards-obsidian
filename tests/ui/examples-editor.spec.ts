@@ -44,8 +44,8 @@ for (const width of [320, 736]) {
         draft.examples = draft.exampleGroups.flatMap((g: any) => g.examples);
         view.render();
       }, theme);
-      const section = page.locator('[data-cc-section=examples]');
-      await section.locator(':scope > summary .cc-examples-title').click();
+      const section = page.locator('.cc-examples');
+      const heading = section.getByRole('heading', { name: 'Examples', exact: true });
       // The approved prototype's exact palette and compact geometry are the UI contract.
       const colors =
         theme === 'dark'
@@ -55,7 +55,6 @@ for (const width of [320, 736]) {
               line: 'rgb(56, 56, 56)',
               focus: 'rgb(135, 157, 107)',
               ink: 'rgb(225, 225, 225)',
-              dim: 'rgb(164, 164, 164)',
               primary: 'rgb(101, 123, 80)',
             }
           : {
@@ -64,12 +63,10 @@ for (const width of [320, 736]) {
               line: 'rgb(222, 222, 222)',
               focus: 'rgb(111, 132, 84)',
               ink: 'rgb(40, 40, 40)',
-              dim: 'rgb(104, 104, 104)',
               primary: 'rgb(101, 123, 80)',
             };
       await expect(section).toHaveCSS('background-color', colors.region);
       await expect(section).toHaveCSS('color', colors.ink);
-      await expect(section.locator(':scope > summary')).toHaveCSS('color', colors.dim);
       await expect(section.locator('.cc-examples-toggle')).toHaveCount(0);
       await expect(section).toHaveCSS('border-top-width', '0px');
       await expect(section).toHaveCSS('padding', '0px');
@@ -106,7 +103,7 @@ for (const width of [320, 736]) {
       await page.screenshot({
         path: `.test-artifacts/neutral-examples-focus-${width}-${theme}.png`,
       });
-      await section.locator(':scope > summary').focus();
+      await meaningField.blur();
       await expect(meaningField).toHaveCSS('border-color', colors.line);
       await expect(page.locator('.cc-footer-actions .mod-cta')).toHaveCSS(
         'background-color',
@@ -116,20 +113,15 @@ for (const width of [320, 736]) {
         'background-color',
         theme === 'dark' ? 'rgb(37, 37, 37)' : 'rgb(240, 239, 233)',
       );
-      const summary = section.locator(':scope > summary');
-      await expect(summary).toHaveCSS('display', 'list-item');
-      await expect(summary).toHaveCSS('list-style-type', 'disclosure-open');
+      await expect(heading).toBeVisible();
       await expect(section.locator('.cc-examples-chevron')).toHaveCount(0);
-      expect((await firstUsage.boundingBox())!.x - (await summary.boundingBox())!.x).toBeCloseTo(
-        12,
-        0,
-      );
+      expect((await firstUsage.boundingBox())!.x).toBeCloseTo((await heading.boundingBox())!.x, 0);
       for (const control of [
         firstUsage.locator('.cc-example-delete').first(),
         firstUsage.locator('.cc-delete-usage'),
         page.locator('.cc-footer .cc-discard'),
       ]) {
-        await summary.hover();
+        await heading.hover();
         await expect(control).toHaveCSS('border-top-width', '0px');
         await expect(control).toHaveCSS('box-shadow', 'none');
         await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -151,7 +143,6 @@ for (const width of [320, 736]) {
           .getByRole('button', { name: 'Delete usage 1, example 1', exact: true })
           .locator('[data-icon=x]'),
       ).toHaveCount(1);
-      await expect(summary).toHaveText('Examples');
       await expect(
         section.locator('.cc-usage-toggle,.cc-example-group-header,.cc-example-folded'),
       ).toHaveCount(0);
@@ -175,9 +166,7 @@ for (const width of [320, 736]) {
           ),
         ).toBe(true);
       }
-      expect(
-        await page.locator('.cc-teaching-section').last().getAttribute('data-cc-section'),
-      ).toBe('examples');
+      await expect(page.locator('.cc-panel-body > .cc-examples:last-child')).toHaveCount(1);
       await page.evaluate(() => (window as any).contextCardsPreview.view.render());
       await expect(section.getByLabel('Meaning / usage 3', { exact: true })).toBeVisible();
       await expect(section.getByLabel('Usage 3, example 2', { exact: true })).toBeVisible();
@@ -224,7 +213,6 @@ for (const width of [320, 736]) {
       await expect(meaning).toHaveValue('A manually added fourth sense');
       for (let i = 0; i < 4; i++)
         await section.getByRole('button', { name: 'Delete usage 1', exact: true }).click();
-      await expect(section).toHaveAttribute('open', '');
       await expect(section.getByText('No examples yet.', { exact: true })).toBeVisible();
       await expect(
         section.getByRole('button', { name: 'Clear examples', exact: true }),
@@ -243,8 +231,7 @@ for (const width of [320, 736]) {
       });
       for (const control of await section.locator('button,textarea').all())
         await expect(control).toBeDisabled();
-      await section.locator(':scope > summary .cc-examples-title').click();
-      await expect(section).not.toHaveAttribute('open');
+      await expect(heading).toBeVisible();
     });
   }
 }
@@ -253,8 +240,7 @@ test('example drafts survive switching between drafts and newly generated conten
   page,
 }) => {
   await page.goto('/');
-  const section = page.locator('[data-cc-section=examples]');
-  await section.locator(':scope > summary .cc-examples-title').click();
+  const section = page.locator('.cc-examples');
   await expect(section.getByRole('button', { name: 'Clear examples', exact: true })).toHaveCount(0);
   await section.getByRole('button', { name: 'Delete usage 1', exact: true }).click();
   await page.evaluate(() => {

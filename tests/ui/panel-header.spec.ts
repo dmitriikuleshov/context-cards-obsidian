@@ -32,8 +32,9 @@ for (const width of [390, 1000]) {
         await expect(source).toHaveText('(The Last Train)');
         await expect(source).toHaveCSS('font-size', '12px');
         await expect(source).toHaveCSS('font-weight', '400');
-        await expect(page.locator('.cc-source-heading')).toHaveCount(0);
-      } else await expect(page.locator('.cc-source-heading > span')).not.toBeEmpty();
+      } else {
+        await expect(page.locator('.cc-draft-switcher .cc-draft-title')).toHaveText('My story');
+      }
       snapshots.push(
         await page.locator('.cc-panel').evaluate((root) => {
           const geometry = (selector: string) => {
@@ -71,16 +72,14 @@ for (const width of [390, 1000]) {
         }),
       );
       const root = (await page.locator('.cc-panel').boundingBox())!,
-        source = (await page
-          .locator(mode === 'vocabulary' ? '.cc-draft-switcher' : '.cc-source-heading')
-          .boundingBox())!;
+        switcher = (await page.locator('.cc-draft-switcher').boundingBox())!;
       await page.screenshot({
         path: `.test-artifacts/header-${mode}-${width}.png`,
         clip: {
           x: root.x,
           y: root.y,
           width: root.width,
-          height: source.y + source.height - root.y,
+          height: switcher.y + switcher.height - root.y,
         },
       });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -109,7 +108,7 @@ test('writing header actions work in both corrections and card preview', async (
       ).toBeVisible();
     }
     await expect(page.getByRole('button', { name: 'Open source', exact: true })).toHaveCount(0);
-    await expect(page.locator('.cc-source-heading')).toHaveText('My story');
+    await expect(page.getByText('My story', { exact: true })).toHaveCount(1);
     await expect(page.locator('.cc-panel-header .cc-brand')).toHaveText('Context Cards');
     await expect(page.getByLabel('Writing review', { exact: true })).toBeVisible();
   }

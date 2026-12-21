@@ -75,6 +75,8 @@ export function mountWritingPanel(root: HTMLElement) {
   };
   const host: any = {
     settings: structuredClone(DEFAULTS),
+    deckNames: ['English', 'English::Writing mistakes'],
+    refreshDecks: async () => {},
     persist: () => {},
     openPanel: () => {},
     openAnki: () => {},

@@ -9,6 +9,7 @@ async function selectTwo(p: Page) {
 }
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 440, height: 1050 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?writing=1');
   await page.evaluate(() => {
     const p = (window as any).writingPreview;
@@ -53,6 +54,15 @@ test('clearing the only draft leaves an empty state without a clearing button', 
   await expect(page.getByRole('heading', { name: 'No writing drafts', exact: true })).toBeVisible();
   await expect(page.locator('.cc-draft-switcher')).toHaveCount(0);
 });
+test('the writing review shows the correction without duplicate labels', async ({ page }) => {
+  await expect(page.getByText('My story', { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Review your writing' })).toBeVisible();
+  await expect(page.getByText(/^\d+ suggestions$/)).toHaveCount(0);
+  await expect(page.getByText('Click a highlighted word to review its correction.')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'wrote → written', exact: true })).toHaveCount(0);
+  await expect(page.locator('.cc-writing-change')).toHaveText('wrote→written');
+  await expect(choice(page)).toBeVisible();
+});
 test('Edit and the labeled checkbox change inclusion without navigation or generation', async ({
   page,
 }) => {
@@ -61,7 +71,7 @@ test('Edit and the labeled checkbox change inclusion without navigation or gener
   await expect(button(page, 'Undo')).toHaveCount(0);
   await choice(page).check();
   await expect(choice(page)).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'wrote → written', exact: true })).toBeVisible();
+  await expect(page.locator('.cc-writing-change')).toHaveText('wrote→written');
   expect(
     await page.evaluate(() => (window as any).writingPreview.session.findings[0].card),
   ).toBeUndefined();
@@ -71,7 +81,7 @@ test('Edit and the labeled checkbox change inclusion without navigation or gener
   await expect(choice(page)).toBeVisible();
   await expect(word(page, 'wrote')).not.toHaveClass(/is-kept/);
   await expect(button(page, 'Review cards')).toBeDisabled();
-  await expect(page.getByRole('heading', { name: 'wrote → written', exact: true })).toBeVisible();
+  await expect(page.locator('.cc-writing-change')).toHaveText('wrote→written');
   await page.evaluate(() => {
     const p = (window as any).writingPreview;
     p.session.findings = p.session.findings.slice(0, 1);
@@ -127,16 +137,17 @@ test('an overlapping style finding never masks the capitalization card or gives 
     p.view.show(s);
   });
   await page.locator('.cc-writing-word').filter({ hasText: 'english' }).click();
-  await expect(page.getByRole('heading', { name: 'english → English', exact: true })).toBeVisible();
+  await expect(page.locator('.cc-writing-change')).toHaveText('english→English');
   await expect(
     page.getByText('Names of languages are capitalized.', { exact: true }),
   ).toBeVisible();
   await expect(page.getByText('An unrelated tense suggestion.', { exact: true })).toHaveCount(0);
   await button(page, 'Review 1 card').click();
-  await expect(
-    page.getByRole('heading', { name: 'Card 1 · english → English', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Card 1', exact: true })).toBeVisible();
   await expect(page.locator('.cc-writing-question mark')).toHaveText('english');
+  await expect(page.locator('.cc-writing-answer')).toBeHidden();
+  await button(page, 'Flip card').click();
+  await expect(page.locator('.cc-writing-answer')).toBeVisible();
   await expect(page.locator('.cc-writing-answer')).toHaveText(
     'I started to learn English a few years ago.',
   );
@@ -144,8 +155,8 @@ test('an overlapping style finding never masks the capitalization card or gives 
 test('word navigation preserves independent choices and exports the selected batch', async ({
   page,
 }) => {
-  await expect(page.getByLabel('Writing deck', { exact: true })).toBeVisible();
-  await expect(page.getByRole('textbox')).toHaveCount(1);
+  await expect(button(page, 'Deck')).toHaveText('English › Writing mistakes');
+  await expect(page.getByRole('textbox')).toHaveCount(0);
   await page.screenshot({ path: '.test-artifacts/writing-panel.png', fullPage: true });
   await selectTwo(page);
   await word(page, 'wrote').click();
@@ -153,10 +164,27 @@ test('word navigation preserves independent choices and exports the selected bat
   await button(page, 'Review 2 cards').click();
   await expect(page.locator('.cc-writing-preview')).toHaveCount(2);
   await expect(page.locator('.cc-writing-question mark')).toHaveText(['wrote', 'did']);
+  const first = page.getByRole('article', { name: 'Card 1', exact: true });
+  const second = page.getByRole('article', { name: 'Card 2', exact: true });
+  const firstFlip = first.getByRole('button', { name: 'Flip card', exact: true });
+  await expect(button(page, 'Edit card')).toHaveCount(0);
+  await expect(first.locator('.cc-writing-answer')).toBeHidden();
+  await expect(second.locator('.cc-writing-answer')).toBeHidden();
+  await firstFlip.press('Enter');
+  await expect(firstFlip).toBeFocused();
+  await expect(first.locator('.cc-writing-answer')).toBeVisible();
+  await expect(first.locator('.cc-writing-question')).toBeHidden();
+  await expect(second.locator('.cc-writing-answer')).toBeHidden();
+  await page.evaluate(() => (window as any).writingPreview.view.render());
+  await expect(first.locator('.cc-writing-answer')).toBeVisible();
+  await second.getByRole('button', { name: 'Flip card', exact: true }).click();
   await expect(page.locator('.cc-writing-answer')).toHaveText([
     'I have written three stories this week.',
     'I made a mistake yesterday.',
   ]);
+  await firstFlip.click();
+  await expect(first.locator('.cc-writing-answer')).toBeHidden();
+  await expect(second.locator('.cc-writing-answer')).toBeVisible();
   await button(page, 'Add 2 cards to Anki').click();
   await expect(page.getByRole('heading', { name: 'Added to Anki', exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as any).writingPreview.controls.exports.length)).toBe(2);
@@ -190,6 +218,10 @@ test('editing keeps focus, cancels safely, validates and supports gap cards', as
   await choice(page).check();
   await button(page, 'Review 1 card').click();
   await expect(page.locator('.cc-writing-question .cc-gap')).toHaveCount(1);
+  await page.getByText('Hint', { exact: true }).click();
+  await expect(page.getByText('Use the correct form of write.', { exact: true })).toBeVisible();
+  await button(page, 'Flip card').click();
+  await expect(page.getByText('Use the correct form of write.', { exact: true })).toBeHidden();
 });
 test('generation failure keeps choices and retry opens previews', async ({ page }) => {
   await choice(page).check();
@@ -205,14 +237,14 @@ test('generation failure keeps choices and retry opens previews', async ({ page 
 test('prepared fields can be edited without regenerating the correction', async ({ page }) => {
   await choice(page).check();
   await button(page, 'Review 1 card').click();
-  await page
-    .locator('.cc-writing-preview')
-    .getByRole('button', { name: 'Edit card', exact: true })
-    .click();
+  await button(page, '← Corrections').click();
+  await button(page, 'Edit').click();
   await page.locator('[data-writing-section=edit-details]>summary').click();
   await page.locator('[data-writing-section=card-fields]>summary').click();
   await page.getByLabel('Card explanation', { exact: true }).fill('My own helpful explanation.');
   await button(page, 'Save changes').click();
+  await button(page, 'Review 1 card').click();
+  await button(page, 'Flip card').click();
   await expect(page.getByText('My own helpful explanation.', { exact: true })).toBeVisible();
 });
 test('cancellation stays on the correction and preserves the toggle state', async ({ page }) => {
@@ -225,19 +257,17 @@ test('cancellation stays on the correction and preserves the toggle state', asyn
   await expect(page.locator('.cc-writing-preview')).toHaveCount(0);
   await expect(choice(page)).toBeEnabled();
 });
-test('partial export retries only remaining notes and locks successful edits', async ({ page }) => {
+test('partial export marks saved cards and retries only remaining notes', async ({ page }) => {
   await selectTwo(page);
   await button(page, 'Review 2 cards').click();
   await page.evaluate(() => ((window as any).writingPreview.controls.failExport = true));
   await button(page, 'Add 2 cards to Anki').click();
   await expect(page.getByRole('alert')).toContainText('Cannot connect');
   await expect(page.getByText('✓ Already added', { exact: true })).toBeVisible();
-  await expect(
-    page
-      .locator('.cc-writing-preview')
-      .first()
-      .getByRole('button', { name: 'Edit card', exact: true }),
-  ).toBeDisabled();
+  const saved = page.getByRole('article', { name: 'Card 1', exact: true });
+  await saved.getByRole('button', { name: 'Flip card', exact: true }).click();
+  await expect(saved.locator('.cc-writing-answer')).toBeVisible();
+  await expect(button(page, 'Edit card')).toHaveCount(0);
   await button(page, 'Retry remaining cards').click();
   const ids = await page.evaluate(() => (window as any).writingPreview.controls.exports);
   expect(ids).toHaveLength(2);

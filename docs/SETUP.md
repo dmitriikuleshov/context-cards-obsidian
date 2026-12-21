@@ -265,13 +265,13 @@ New vocabulary drafts start with the selected sentence and its neighbours. Gener
 
 ### Explanation, examples, destination and actions
 
-**Explanation & usage notes** appears above **Examples**. Both sections are collapsed initially. Click a section heading and its arrow to expand or collapse it; the headings also support Enter and Space. Their expanded state is kept when the panel redraws. Examples uses neutral gray surfaces with a soft green outline on the field you are editing. The destination and export buttons remain at the bottom of the panel.
+**Explanation** and **Usage notes** appear as separate fields immediately after **Context from your book**. **Examples** is visible directly below them. Examples uses neutral gray surfaces with a soft green outline on the field you are editing. The destination and export buttons remain at the bottom of the panel.
 
 ![Compact usage cards with editable example lists and add/delete controls](images/examples-deck.png)
 
-**Examples** stays at the end of the teaching fields, below **Explanation & usage notes**. Each usage card starts with its editable meaning, followed by a numbered sentence list. Individual usage cards are always expanded. **Add example** and **Delete usage** sit at the bottom of each card. The model selects the number of groups within your configured limit; different topics alone do not necessarily represent different meanings.
+Each usage card starts with its editable meaning, followed by a numbered sentence list. **Add example** and **Delete usage** sit at the bottom of each card. The model selects the number of groups within your configured limit. Different topics can illustrate the same meaning.
 
-Section headings sit slightly left of their contents to make nesting clearer. Delete controls are flat and turn red on hover or keyboard focus. The footer follows the Obsidian theme, with a green **Add to Anki** button. Obsidian's hover-name popups are suppressed within the plugin; labels remain available to screen readers.
+The Examples heading aligns with the other draft fields. Delete controls are flat and turn red on hover or keyboard focus. The footer follows the Obsidian theme, with a green **Add to Anki** button. Labels remain available to screen readers while the plugin suppresses Obsidian's hover popups.
 
 Use **Add usage** to create another meaning group and **Add example** to add a sentence inside a group. The trash buttons delete one usage or sentence. **Undo** restores deletions without discarding subsequent edits. Manual additions are not limited by the generation counts in settings, and are saved with the draft. Complete or delete unfinished entries before adding to Anki. Delete all usages to omit Examples from the cards. These edits apply to the current draft, not notes already added to Anki.
 
@@ -368,10 +368,10 @@ Under **More details**, you can change the exercise type or inspect other feedba
 ### Review and export
 
 1. Click **Review N cards** to prepare exercises for the corrections you selected.
-2. Check each question and answer. **Edit card** opens the editor; **← Corrections** returns to the highlighted paragraph so you can change your selection.
-3. Choose the writing deck in the bottom bar, then click **Add N cards to Anki**. Exporting also saves the Markdown review automatically.
+2. Click **Flip card** on each exercise to reveal its answer. Use **← Corrections** to return to the highlighted paragraph and edit a correction or change your selection.
+3. Open **Deck** in the bottom bar to search for an Anki deck or use a new name. Click **Add N cards to Anki** to export the cards and save the Markdown review.
 
-![Prepared writing exercise with question, answer, Edit card and Add 1 card to Anki](images/writing-card.png)
+![Prepared writing exercise with a Flip card button and Add 1 card to Anki](images/writing-card.png)
 
 **Options → Recheck selection** analyses the text again and replaces unexported suggestions and exercises. Rechecking is disabled after a finding has been exported; use a fresh selection for new work. When all corrections are excluded, **Finish review** completes the review without exporting cards.
 

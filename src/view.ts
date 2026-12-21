@@ -5,6 +5,7 @@ import { answerValid, contextHtml, htmlText, issues, typedAnswer } from './text'
 import { visibleDraft } from './fields';
 import { CARD_CSS } from './templates';
 import { PREVIEW_ANSWER_CSS, previewAnswer } from './preview-answer';
+import { PreviewCard } from './preview-card';
 import { renderDraftPicker } from './draft-picker';
 import { DeckPicker } from './deck-picker';
 import { TagEditorState } from './tag-editor';
@@ -21,7 +22,7 @@ export class ReviewView extends ItemView {
   private back = false;
   private previewFrame?: HTMLIFrameElement;
   private previewObserver?: ResizeObserver;
-  private previewAnimation?: Animation;
+  private previewCard?: PreviewCard;
   private footer?: HTMLElement;
   private destination?: HTMLElement;
   private warning?: HTMLElement;
@@ -55,7 +56,7 @@ export class ReviewView extends ItemView {
     this.deckPicker?.close();
     this.draftPickerCleanup?.();
     this.previewObserver?.disconnect();
-    this.cancelPreviewFlip();
+    this.previewCard?.cancelFlip();
   }
   show(draft: Draft) {
     if (draft.id !== this.currentId) this.closeSidebarDialog();
@@ -297,23 +298,7 @@ export class ReviewView extends ItemView {
     const details = parent.createEl('details', { cls: 'cc-section' });
     details.dataset.ccSection = key;
     details.open = this.sections.get(key) ?? false;
-    const summary = details.createEl('summary', { text: label });
-    if (key === 'explanation') {
-      summary.addEventListener('click', () => {
-        if (details.open) return;
-        const win = details.ownerDocument.defaultView;
-        win?.requestAnimationFrame(() => {
-          if (!details.isConnected || !details.open) return;
-          details.scrollIntoView({
-            block: 'start',
-            inline: 'nearest',
-            behavior: win.matchMedia('(prefers-reduced-motion: reduce)').matches
-              ? 'instant'
-              : 'smooth',
-          });
-        });
-      });
-    }
+    details.createEl('summary', { text: label });
     return details;
   }
   render() {
@@ -322,7 +307,8 @@ export class ReviewView extends ItemView {
     this.draftPickerCleanup?.();
     this.draftPickerCleanup = undefined;
     this.previewObserver?.disconnect();
-    this.cancelPreviewFlip();
+    this.previewCard?.cancelFlip();
+    this.previewCard = undefined;
     this.previewFrame = undefined;
     const root = this.contentEl;
     for (const details of Array.from(
@@ -605,10 +591,8 @@ export class ReviewView extends ItemView {
     if (draft.wordFormation === '') formation.placeholder = 'No separate base word identified.';
     const f = cardFields(this.plugin.settings);
     if (f.context || (!disabled && !answerValid(draft))) this.renderContext(body, draft, disabled);
-    const explanationSection = this.section(body, 'explanation', 'Explanation & usage notes');
-    explanationSection.addClass('cc-teaching-section');
     this.field(
-      explanationSection,
+      body,
       'Explanation',
       draft.explanation,
       (v) =>
@@ -618,7 +602,7 @@ export class ReviewView extends ItemView {
       { multiline: true, rows: 2 },
     );
     this.field(
-      explanationSection,
+      body,
       'Usage notes',
       draft.notes.join('\n'),
       (v) =>
@@ -627,9 +611,8 @@ export class ReviewView extends ItemView {
         }),
       { multiline: true, rows: 2 },
     );
-    const examples = this.section(body, 'examples', 'Examples');
-    examples.addClass('cc-examples');
-    examples.addClass('cc-teaching-section');
+    const examples = body.createEl('section', { cls: 'cc-examples' });
+    examples.createEl('h3', { text: 'Examples' });
     let exampleState = this.exampleStates.get(draft);
     if (!exampleState) this.exampleStates.set(draft, (exampleState = new ExamplesEditorState()));
     renderExamplesEditor(examples, draft, exampleState, () => this.changed(draft), disabled);
@@ -683,8 +666,6 @@ export class ReviewView extends ItemView {
     }
     metadata.hidden = !f.grammar && f.ipa === 'off';
     examples.hidden = !f.examples;
-    if (!f.explanationSentences)
-      explanationSection.querySelector('summary')!.textContent = 'Usage notes';
     if (disabled)
       for (const control of Array.from(body.querySelectorAll('input,textarea,button')))
         (control as HTMLInputElement).disabled = true;
@@ -735,7 +716,7 @@ export class ReviewView extends ItemView {
     toolbar.setAttribute('role', 'group');
     toolbar.setAttribute('aria-label', 'Card type');
     const recognition = this.button(toolbar, 'Recognition', () => {
-      this.cancelPreviewFlip();
+      this.previewCard?.cancelFlip();
       this.direction = 'recognition';
       this.back = false;
       this.updatePreview(draft);
@@ -743,18 +724,22 @@ export class ReviewView extends ItemView {
     recognition.dataset.ccDirection = 'recognition';
     recognition.setAttribute('aria-label', 'Recognition');
     const recall = this.button(toolbar, 'Recall', () => {
-      this.cancelPreviewFlip();
+      this.previewCard?.cancelFlip();
       this.direction = 'recall';
       this.back = false;
       this.updatePreview(draft);
     });
     recall.dataset.ccDirection = 'recall';
     recall.setAttribute('aria-label', 'Recall');
-    const card = body.createDiv({ cls: 'cc-preview-card' });
-    const header = card.createDiv({ cls: 'cc-preview-card-header' });
-    header.createSpan({ cls: 'cc-preview-side' });
-    this.button(header, 'Flip card', () => void this.flipPreview(card, draft));
-    const frame = card.createEl('iframe', {
+    this.previewCard = new PreviewCard(
+      body,
+      (back) => {
+        this.back = back;
+        this.updatePreview(draft);
+      },
+      () => !!this.previewFrame?.classList.contains('is-ready'),
+    );
+    const frame = this.previewCard.element.createEl('iframe', {
       cls: 'cc-preview-frame',
       attr: { title: 'Anki card preview', sandbox: 'allow-same-origin' },
     });
@@ -774,54 +759,6 @@ export class ReviewView extends ItemView {
     frame.title = 'Anki card preview. Typed answers are compared during review in Anki.';
     this.updatePreview(draft);
   }
-  private cancelPreviewFlip() {
-    this.previewAnimation?.cancel();
-    this.previewAnimation = undefined;
-  }
-  private async flipPreview(card: HTMLElement, draft: Draft) {
-    if (this.previewAnimation) return;
-    const showOtherSide = () => {
-      this.back = !this.back;
-      this.updatePreview(draft);
-    };
-    if (
-      !this.previewFrame?.classList.contains('is-ready') ||
-      typeof card.animate !== 'function' ||
-      card.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      showOtherSide();
-      return;
-    }
-
-    const angle = this.back ? 88 : -88;
-    const face = {
-      transform: 'perspective(1350px) rotateY(0deg) scale(1)',
-      boxShadow: 'inset 0 0 0 0 transparent',
-    };
-    const edge = {
-      transform: `perspective(1350px) rotateY(${angle}deg) scale(.97)`,
-      boxShadow: 'inset 0 0 0 2px var(--cc-accent)',
-    };
-    const turnAway = card.animate([face, edge], {
-      duration: 245,
-      easing: 'cubic-bezier(.45, .05, .75, .55)',
-      fill: 'forwards',
-    });
-    this.previewAnimation = turnAway;
-    await turnAway.finished.catch(() => undefined);
-    if (this.previewAnimation !== turnAway) return;
-
-    // Keep the loaded iframe and switch its contents while the card is edge-on.
-    showOtherSide();
-    const turnBack = card.animate(
-      [{ ...edge, transform: `perspective(1350px) rotateY(${-angle}deg) scale(.97)` }, face],
-      { duration: 295, easing: 'cubic-bezier(.15, .55, .28, 1)', fill: 'both' },
-    );
-    this.previewAnimation = turnBack;
-    turnAway.cancel();
-    await turnBack.finished.catch(() => undefined);
-    if (this.previewAnimation === turnBack) this.cancelPreviewFlip();
-  }
   private updatePreview(draft: Draft) {
     if (!this.previewFrame) return;
     for (const button of Array.from(
@@ -830,11 +767,7 @@ export class ReviewView extends ItemView {
       const selected = button.dataset.ccDirection === this.direction;
       button.setAttribute('aria-pressed', String(selected));
     }
-    const header = this.previewFrame.parentElement?.querySelector('.cc-preview-card-header');
-    const side = header?.querySelector('.cc-preview-side');
-    if (side) side.textContent = this.back ? 'Answer' : 'Question';
-    const flip = header?.querySelector('button');
-    if (flip) flip.title = this.back ? 'Show question' : 'Show answer';
+    this.previewCard?.showSide(this.back);
     this.previewFrame.classList.toggle('is-answer', this.back);
     const original = draft;
     draft = visibleDraft(draft, this.plugin.settings);
