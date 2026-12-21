@@ -1165,7 +1165,8 @@
 .cc-context-field {
   margin-bottom: 20px;
 }
-.cc-context-field > h3 {
+.cc-context-field > h3,
+.cc-examples > h3 {
   margin: 0 0 7px;
   color: var(--text-muted);
   font: 600 12px/1.5 var(--font-interface);
@@ -1285,7 +1286,6 @@
   --cc-ex-line: #dedede;
   --cc-ex-focus: #6f8454;
   --cc-ex-danger: #b64141;
-  --cc-heading-outdent: 12px;
   --cc-ex-card: color-mix(in srgb, var(--cc-ex-ink) 3%, var(--cc-ex-bg));
 }
 .theme-dark .cc-panel:not(.cc-writing-workflow) {
@@ -1307,22 +1307,6 @@
   font: 14px/1.6 var(--font-interface);
   container-type: inline-size;
   container-name: cc-examples;
-}
-.cc-panel .cc-examples.cc-teaching-section > summary {
-  display: list-item;
-  padding: 0;
-  margin: 0;
-  color: var(--cc-ex-dim);
-  font: inherit;
-  font-size: 13px;
-  margin-inline-start: calc(-1 * var(--cc-heading-outdent));
-  cursor: pointer;
-}
-.cc-panel .cc-examples[open] > summary {
-  margin-bottom: 12px;
-}
-.cc-examples-title {
-  display: inline;
 }
 .cc-examples-editor {
   padding: 0;
@@ -1590,18 +1574,6 @@
   display: none !important;
 }
 
-.cc-teaching-section {
-  margin: 18px 0;
-}
-.cc-teaching-section > summary {
-  color: var(--text-muted);
-  font-size: 13px;
-  padding: 4px 0;
-}
-.cc-teaching-section[open] > summary {
-  margin-bottom: 12px;
-  color: var(--text-normal);
-}
 .cc-destination {
   position: relative;
   margin-bottom: 10px;

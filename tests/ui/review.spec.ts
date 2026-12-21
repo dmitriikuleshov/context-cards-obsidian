@@ -41,7 +41,6 @@ test('post-export actions remain clickable, signal an Anki request and route bac
 test('draft fields and context editing actions fit a narrow sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 850 });
   await page.goto('/');
-  await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
   for (const name of [
     'Grammar',
     'American IPA',
@@ -360,7 +359,6 @@ test('grouped examples stay editable and appear on the card back', async ({ page
     ];
     view.render();
   });
-  await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
   await page.getByLabel('Meaning / usage 2', { exact: true }).fill('Remove dust or dirt');
   await page.getByLabel('Usage 2, example 1', { exact: true }).fill('She brushed off the dirt.');
   await expect(page.getByLabel('Meaning / usage 2', { exact: true })).toHaveValue(
@@ -394,7 +392,6 @@ for (const width of [320, 440]) {
       draft.examples = draft.exampleGroups.flatMap((g: any) => g.examples);
       view.render();
     }, labels);
-    await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
     const first = page.getByLabel('Meaning / usage 1', { exact: true });
     const second = page.getByLabel('Meaning / usage 2', { exact: true });
     const fullyShown = async () => {
@@ -416,7 +413,7 @@ for (const width of [320, 440]) {
     await fullyShown();
     const narrowHeight = (await first.boundingBox())!.height;
     await page
-      .locator('[data-cc-section=examples]')
+      .locator('.cc-examples')
       .evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await page.screenshot({ path: `.test-artifacts/usage-meaning-${width}.png` });
     await page.setViewportSize({ width: 700, height: 900 });
@@ -507,13 +504,11 @@ for (const width of [390, 740]) {
     await page.getByRole('tab', { name: 'Preview cards', exact: true }).click();
     await page.getByRole('tab', { name: 'Edit draft', exact: true }).click();
     await expect(notes).toHaveValue('brush off a warning\nbrush off a suggestion');
-    await expect(example).toBeHidden();
+    await expect(example).toBeVisible();
     await notes.scrollIntoViewIfNeeded();
     await page
       .locator('#panel')
       .screenshot({ path: `.test-artifacts/draft-teaching-fields-${width}.png` });
-    await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
-    await expect(example).toBeVisible();
     await expect(page.locator('.cc-destination-tools')).toHaveCSS('border-top-width', '0px');
   });
 }

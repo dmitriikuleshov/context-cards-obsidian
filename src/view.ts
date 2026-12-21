@@ -609,9 +609,8 @@ export class ReviewView extends ItemView {
         }),
       { multiline: true, rows: 2 },
     );
-    const examples = this.section(body, 'examples', 'Examples');
-    examples.addClass('cc-examples');
-    examples.addClass('cc-teaching-section');
+    const examples = body.createEl('section', { cls: 'cc-examples' });
+    examples.createEl('h3', { text: 'Examples' });
     let exampleState = this.exampleStates.get(draft);
     if (!exampleState) this.exampleStates.set(draft, (exampleState = new ExamplesEditorState()));
     renderExamplesEditor(examples, draft, exampleState, () => this.changed(draft), disabled);

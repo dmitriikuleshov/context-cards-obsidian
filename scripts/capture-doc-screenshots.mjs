@@ -56,7 +56,6 @@ try {
       .getByRole('dialog', { name: 'Choose the answer' })
       .getByRole('button', { name: 'Cancel' })
       .click();
-    await page.locator('[data-cc-section=examples] > summary .cc-examples-title').click();
     await page.locator('.cc-examples').scrollIntoViewIfNeeded();
     await page.locator('.cc-technical > summary').click();
     await page.getByLabel('Deck', { exact: true }).scrollIntoViewIfNeeded();
@@ -66,7 +65,7 @@ try {
         el.scrollTop = el.scrollHeight;
     });
     await page.waitForTimeout(300);
-    const examples = await page.locator('[data-cc-section=examples]').boundingBox();
+    const examples = await page.locator('.cc-examples').boundingBox();
     const examplesTop = Math.max(0, examples.y);
     await page.screenshot({
       path: 'docs/images/examples-deck.png',

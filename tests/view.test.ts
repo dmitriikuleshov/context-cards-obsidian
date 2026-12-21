@@ -89,8 +89,7 @@ describe('manual usage lists', () => {
     expect(draft.examples).toHaveLength(11);
     expect(draft.explanation).toBe(original);
     expect(issues(draft)).toEqual([]);
-    const sections = view.contentEl.querySelectorAll('.cc-teaching-section');
-    expect(sections[sections.length - 1]!.getAttribute('data-cc-section')).toBe('examples');
+    expect(view.contentEl.querySelector('.cc-panel-body > .cc-examples:last-child')).toBeTruthy();
     const restored = restoreData({ drafts: [JSON.parse(JSON.stringify(draft))] }).drafts[0]!;
     expect(restored.exampleGroups).toEqual(draft.exampleGroups);
     expect(noteFields(restored).Examples).toContain('Example 7.');
@@ -185,12 +184,8 @@ describe('manual usage lists', () => {
       expect([...controls].every((control) => control.disabled)).toBe(true);
       click('Delete usage 1');
       expect(draft.examples).toEqual(['A new generated example.']);
-      const examples = view.contentEl.querySelector<HTMLDetailsElement>(
-        '[data-cc-section=examples]',
-      )!;
-      const before = examples.open;
-      examples.querySelector('summary')!.click();
-      expect(examples.open).not.toBe(before);
+      const examples = view.contentEl.querySelector<HTMLElement>('.cc-examples')!;
+      expect(examples.hidden).toBe(false);
     }
   });
 });
@@ -235,7 +230,7 @@ describe('editable review panel', () => {
     const notes = field('Usage notes').parentElement!;
     expect(context.nextElementSibling).toBe(explanation);
     expect(notes.previousElementSibling).toBe(explanation);
-    expect(notes.nextElementSibling?.matches('details[data-cc-section=examples]')).toBe(true);
+    expect(notes.nextElementSibling?.matches('section.cc-examples')).toBe(true);
   });
   it('edits grouped examples and renders safe headings in the Anki preview', () => {
     const { draft, view, field } = setup();

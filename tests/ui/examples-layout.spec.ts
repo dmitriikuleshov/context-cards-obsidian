@@ -6,7 +6,7 @@ for (const { width, height } of [
   { width: 360, height: 560 },
 ]) {
   for (const obsidianHost of [false, true]) {
-    test(`vocabulary footer stays at the bottom through example expansion and edits (${width}x${height}, host=${obsidianHost})`, async ({
+    test(`vocabulary footer stays at the bottom through example edits (${width}x${height}, host=${obsidianHost})`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -34,19 +34,17 @@ for (const { width, height } of [
       const footer = page.locator('.cc-footer');
       const atBottom = async () => {
         const box = (await footer.boundingBox())!;
-        expect(box.y + box.height).toBeCloseTo(height, 0);
+        expect(Math.abs(box.y + box.height - height)).toBeLessThanOrEqual(0.5);
         await expect(
           footer.getByRole('button', { name: 'Add to Anki', exact: true }),
         ).toBeInViewport();
       };
       await atBottom();
-      const section = page.locator('[data-cc-section=examples]');
-      await section.locator(':scope > summary .cc-examples-title').click();
-      await atBottom();
-      await page.evaluate((host) => {
+      const section = page.locator('.cc-examples');
+      await page.evaluate(() => {
         const panel = (window as any).contextCardsPreview.view.contentEl;
         panel.scrollTop = panel.scrollHeight;
-      }, obsidianHost);
+      });
       await atBottom();
       await section.getByRole('button', { name: 'Add usage', exact: true }).click();
       await atBottom();
@@ -58,8 +56,6 @@ for (const { width, height } of [
       await atBottom();
       for (let i = 0; i < 6; i++)
         await section.getByRole('button', { name: 'Undo', exact: true }).click();
-      await atBottom();
-      await section.locator(':scope > summary .cc-examples-title').click();
       await atBottom();
       await page.screenshot({
         path: `.test-artifacts/examples-footer-${width}-${height}-${obsidianHost}.png`,
@@ -85,8 +81,7 @@ test('the full editor scrolls inside the vocabulary panel without leaving a gap 
     draft.examples = draft.exampleGroups.flatMap((g: any) => g.examples);
     view.render();
   });
-  const section = page.locator('[data-cc-section=examples]');
-  await section.locator(':scope > summary .cc-examples-title').click();
+  const section = page.locator('.cc-examples');
   await section.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
   const pinned = async () => {
     const box = (await page.locator('.cc-footer').boundingBox())!;
@@ -96,13 +91,9 @@ test('the full editor scrolls inside the vocabulary panel without leaving a gap 
   await pinned();
   await section.getByRole('button', { name: 'Add usage', exact: true }).click();
   await pinned();
-  await section.locator(':scope > summary .cc-examples-title').click();
-  await pinned();
 });
 
-test('Examples uses a native disclosure heading without a separate button or a panel jump', async ({
-  page,
-}) => {
+test('Examples has a static heading and shows the editor immediately', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 1200 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -118,23 +109,18 @@ test('Examples uses a native disclosure heading without a separate button or a p
     });
     view.render();
   });
-  const section = page.locator('[data-cc-section=examples]');
+  const section = page.locator('.cc-examples');
   const position = (await section.boundingBox())!.y;
-  await expect(section.locator('button.cc-examples-toggle')).toHaveCount(0);
-  await expect(section).not.toHaveAttribute('open');
-  const show = section.locator(':scope > summary');
-  await expect(show).toHaveText('Examples');
-  await show.focus();
-  await show.press('Enter');
-  await expect(section).toHaveAttribute('open', '');
+  const heading = section.getByRole('heading', { name: 'Examples', exact: true });
+  const addUsage = section.getByRole('button', { name: 'Add usage', exact: true });
+  await expect(heading).toBeVisible();
+  await expect(section.locator('summary')).toHaveCount(0);
+  await expect(addUsage).toBeVisible();
+  await heading.click();
+  await expect(addUsage).toBeVisible();
   expect((await section.boundingBox())!.y).toBeCloseTo(position, 0);
-  await section.locator(':scope > summary').press('Space');
-  await expect(section).not.toHaveAttribute('open');
-  await show.click();
-  await expect(section).toHaveAttribute('open', '');
   await expect(section.getByRole('button', { name: 'Clear examples', exact: true })).toHaveCount(0);
   await section.getByRole('button', { name: 'Delete usage 1', exact: true }).click();
-  await expect(section).toHaveAttribute('open', '');
   await expect(section.getByRole('button', { name: 'Undo', exact: true })).toBeVisible();
-  await expect(section.locator(':scope > summary')).toBeVisible();
+  await expect(heading).toBeVisible();
 });

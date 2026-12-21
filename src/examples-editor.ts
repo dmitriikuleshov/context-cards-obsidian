@@ -16,7 +16,7 @@ export class ExamplesEditorState {
 }
 
 export function renderExamplesEditor(
-  section: HTMLDetailsElement,
+  section: HTMLElement,
   draft: Draft,
   state: ExamplesEditorState,
   changed: () => void,
@@ -32,14 +32,12 @@ export function renderExamplesEditor(
     state.sourceGroups = draft.exampleGroups;
   }
   const body = section.createDiv({ cls: 'cc-examples-editor' });
-  const summary = section.querySelector('summary')!;
   const icon = (parent: HTMLElement, name: string) => {
     const glyph = parent.createSpan({ attr: { 'aria-hidden': 'true' } });
     setIcon(glyph, name);
     parent.prepend(glyph);
     return glyph;
   };
-  summary.empty();
   const button = (parent: HTMLElement, label: string, action: () => void, cls = '') => {
     const control = parent.createEl('button', { text: label, cls });
     control.type = 'button';
@@ -49,25 +47,6 @@ export function renderExamplesEditor(
     });
     return control;
   };
-  summary.createSpan({ cls: 'cc-examples-title', text: 'Examples' });
-  summary.addEventListener('click', () => {
-    if (section.open) return;
-    section.ownerDocument.defaultView?.requestAnimationFrame(() => {
-      if (!section.isConnected || !section.open) return;
-      const first = body.querySelector<HTMLElement>(
-        '.cc-usage-meaning, .cc-example, .cc-examples-empty',
-      );
-      const footer = section.closest('.cc-panel')?.querySelector('.cc-footer');
-      if (
-        first &&
-        footer &&
-        first.getBoundingClientRect().bottom > footer.getBoundingClientRect().top
-      ) {
-        first.style.scrollMarginBottom = `${footer.getBoundingClientRect().height + 12}px`;
-        first.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-      }
-    });
-  });
   const removeButton = (parent: HTMLElement, label: string, action: () => void, usage = false) => {
     const control = button(
       parent,
