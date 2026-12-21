@@ -265,11 +265,11 @@ New vocabulary drafts start with the selected sentence and its neighbours. Gener
 
 ### Explanation, examples, destination and actions
 
-**Explanation & usage notes** appears above **Examples**. Both sections are collapsed initially. Click a section heading and its arrow to expand or collapse it; the headings also support Enter and Space. Their expanded state is kept when the panel redraws. Examples uses neutral gray surfaces with a soft green outline on the field you are editing. The destination and export buttons remain at the bottom of the panel.
+**Explanation** and **Usage notes** appear as separate fields immediately after **Context from your book**. **Examples** starts collapsed. Click its heading or press Enter or Space when the heading is focused to expand or collapse it. The panel remembers whether it is open when it redraws. Examples uses neutral gray surfaces with a soft green outline on the field you are editing. The destination and export buttons remain at the bottom of the panel.
 
 ![Compact usage cards with editable example lists and add/delete controls](images/examples-deck.png)
 
-**Examples** stays at the end of the teaching fields, below **Explanation & usage notes**. Each usage card starts with its editable meaning, followed by a numbered sentence list. Individual usage cards are always expanded. **Add example** and **Delete usage** sit at the bottom of each card. The model selects the number of groups within your configured limit; different topics alone do not necessarily represent different meanings.
+**Examples** stays at the end of the teaching fields, below **Usage notes**. Each usage card starts with its editable meaning, followed by a numbered sentence list. Individual usage cards are always expanded. **Add example** and **Delete usage** sit at the bottom of each card. The model selects the number of groups within your configured limit; different topics alone do not necessarily represent different meanings.
 
 Section headings sit slightly left of their contents to make nesting clearer. Delete controls are flat and turn red on hover or keyboard focus. The footer follows the Obsidian theme, with a green **Add to Anki** button. Obsidian's hover-name popups are suppressed within the plugin; labels remain available to screen readers.
 

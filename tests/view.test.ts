@@ -215,17 +215,6 @@ describe('editable review panel', () => {
   });
   it('keeps the deck visible in the footer and restores focus after committing a custom deck', () => {
     const { view, draft, click, plugin } = setup();
-    const explanation = view.contentEl.querySelector<HTMLDetailsElement>(
-      '[data-cc-section=explanation]',
-    )!;
-    const examples = view.contentEl.querySelector<HTMLDetailsElement>(
-      '[data-cc-section=examples]',
-    )!;
-    expect(explanation.open).toBe(false);
-    expect(examples.open).toBe(false);
-    expect(
-      explanation.compareDocumentPosition(examples) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
     const deck = view.contentEl.querySelector<HTMLButtonElement>('.cc-deck-trigger')!;
     expect(view.contentEl.querySelector('.cc-footer')!.contains(deck)).toBe(true);
     click('Deck');
@@ -238,6 +227,15 @@ describe('editable review panel', () => {
     expect(draft.deck).toBe('English::Books::New');
     expect(plugin.persist).toHaveBeenCalled();
     expect(document.activeElement).toBe(deck);
+  });
+  it('places explanation and usage notes between the book context and Examples', () => {
+    const { view, field } = setup();
+    const context = view.contentEl.querySelector('.cc-context-field')!;
+    const explanation = field('Explanation').parentElement;
+    const notes = field('Usage notes').parentElement!;
+    expect(context.nextElementSibling).toBe(explanation);
+    expect(notes.previousElementSibling).toBe(explanation);
+    expect(notes.nextElementSibling?.matches('details[data-cc-section=examples]')).toBe(true);
   });
   it('edits grouped examples and renders safe headings in the Anki preview', () => {
     const { draft, view, field } = setup();

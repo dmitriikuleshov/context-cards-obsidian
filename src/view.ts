@@ -297,23 +297,7 @@ export class ReviewView extends ItemView {
     const details = parent.createEl('details', { cls: 'cc-section' });
     details.dataset.ccSection = key;
     details.open = this.sections.get(key) ?? false;
-    const summary = details.createEl('summary', { text: label });
-    if (key === 'explanation') {
-      summary.addEventListener('click', () => {
-        if (details.open) return;
-        const win = details.ownerDocument.defaultView;
-        win?.requestAnimationFrame(() => {
-          if (!details.isConnected || !details.open) return;
-          details.scrollIntoView({
-            block: 'start',
-            inline: 'nearest',
-            behavior: win.matchMedia('(prefers-reduced-motion: reduce)').matches
-              ? 'instant'
-              : 'smooth',
-          });
-        });
-      });
-    }
+    details.createEl('summary', { text: label });
     return details;
   }
   render() {
@@ -605,10 +589,8 @@ export class ReviewView extends ItemView {
     if (draft.wordFormation === '') formation.placeholder = 'No separate base word identified.';
     const f = cardFields(this.plugin.settings);
     if (f.context || (!disabled && !answerValid(draft))) this.renderContext(body, draft, disabled);
-    const explanationSection = this.section(body, 'explanation', 'Explanation & usage notes');
-    explanationSection.addClass('cc-teaching-section');
     this.field(
-      explanationSection,
+      body,
       'Explanation',
       draft.explanation,
       (v) =>
@@ -618,7 +600,7 @@ export class ReviewView extends ItemView {
       { multiline: true, rows: 2 },
     );
     this.field(
-      explanationSection,
+      body,
       'Usage notes',
       draft.notes.join('\n'),
       (v) =>
@@ -683,8 +665,6 @@ export class ReviewView extends ItemView {
     }
     metadata.hidden = !f.grammar && f.ipa === 'off';
     examples.hidden = !f.examples;
-    if (!f.explanationSentences)
-      explanationSection.querySelector('summary')!.textContent = 'Usage notes';
     if (disabled)
       for (const control of Array.from(body.querySelectorAll('input,textarea,button')))
         (control as HTMLInputElement).disabled = true;

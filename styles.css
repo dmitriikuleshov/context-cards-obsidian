@@ -1324,9 +1324,6 @@
 .cc-examples-title {
   display: inline;
 }
-.cc-panel:not(.cc-writing-workflow) [data-cc-section='explanation'] > summary {
-  margin-inline-start: calc(-1 * var(--cc-heading-outdent));
-}
 .cc-examples-editor {
   padding: 0;
 }

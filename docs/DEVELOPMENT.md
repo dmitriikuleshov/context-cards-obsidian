@@ -95,7 +95,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-No unreleased changes.
+- Show Explanation and Usage notes as separate Vocabulary draft fields directly below the book context.
 
 ## Current maintenance state
 
