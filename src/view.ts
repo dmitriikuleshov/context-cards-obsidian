@@ -434,23 +434,19 @@ export class ReviewView extends ItemView {
         changeTab(view === 'edit' ? 'preview' : 'edit');
       });
     }
-    const body = root.createDiv({
-      cls: 'cc-panel-body cc-draft-frame',
-      attr: { role: 'tabpanel', id: panelId, 'aria-labelledby': `${panelId}-${this.tab}` },
-    });
-    this.warning = body.createDiv({
+    this.warning = root.createDiv({
       cls: 'cc-warning',
       attr: { role: 'status', 'aria-live': 'polite' },
     });
     if (draft.phase === 'generating') {
-      const busy = body.createDiv({ cls: 'cc-busy' });
+      const busy = root.createDiv({ cls: 'cc-busy' });
       busy.createSpan({ cls: 'cc-spinner' });
       busy.createDiv({ text: 'Preparing your draft…' });
       this.button(busy, 'Cancel', () => this.plugin.cancel(draft));
       busy.title = 'The first request can take longer while the model loads.';
     }
     if (draft.pendingContent) {
-      const suggestion = body.createDiv({ cls: 'cc-suggestion' });
+      const suggestion = root.createDiv({ cls: 'cc-suggestion' });
       suggestion.createEl('strong', { text: 'A new version is ready.' });
       suggestion.createEl('p', {
         text: 'Your current edits are intact. Replace the teaching fields with the new version, or keep your draft.',
@@ -489,7 +485,7 @@ export class ReviewView extends ItemView {
       apply.disabled = keep.disabled = draft.phase !== 'editing';
     }
     if (draft.phase === 'saved') {
-      const saved = body.createDiv({ cls: 'cc-success' });
+      const saved = root.createDiv({ cls: 'cc-success' });
       saved.createEl('strong', { text: 'Two cards added to Anki.' });
       saved.createDiv({ text: draft.deck });
       const open = this.button(
@@ -512,9 +508,12 @@ export class ReviewView extends ItemView {
         void this.plugin.openSource(draft);
       });
     }
-    const content = body.createDiv();
-    if (this.tab === 'preview') this.renderPreview(content, draft);
-    else this.renderEditor(content, draft);
+    const body = root.createDiv({
+      cls: 'cc-panel-body',
+      attr: { role: 'tabpanel', id: panelId, 'aria-labelledby': `${panelId}-${this.tab}` },
+    });
+    if (this.tab === 'preview') this.renderPreview(body, draft);
+    else this.renderEditor(body, draft);
     this.footer = root.createDiv({ cls: 'cc-footer' });
     this.refreshFooter(draft);
     if (focusKey) {
