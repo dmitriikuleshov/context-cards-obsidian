@@ -359,6 +359,7 @@
   box-shadow: none;
 }
 .cc-panel .cc-tabs > button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--background-primary) 82%, black);
   font-weight: 650;
 }
 .cc-tabs > [aria-selected='true']::after {

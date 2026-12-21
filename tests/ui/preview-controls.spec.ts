@@ -33,6 +33,9 @@ for (const width of [340, 1000]) {
       const preview = views.getByRole('tab', { name: 'Preview cards', exact: true });
       await expect(edit).toHaveAttribute('aria-selected', 'true');
       await expect(preview).toHaveAttribute('aria-selected', 'false');
+      await expect(preview).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      const activeBackground = await edit.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(activeBackground).not.toBe('rgba(0, 0, 0, 0)');
       for (const control of [edit, preview]) {
         const bounds = (await control.boundingBox())!;
         expect(bounds.height).toBeGreaterThanOrEqual(40);
@@ -46,6 +49,8 @@ for (const width of [340, 1000]) {
       await page.keyboard.press('ArrowRight');
       await expect(preview).toHaveAttribute('aria-selected', 'true');
       await expect(edit).toHaveAttribute('aria-selected', 'false');
+      await expect(preview).toHaveCSS('background-color', activeBackground);
+      await expect(edit).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(preview).toBeFocused();
       await expect(page.getByRole('tabpanel', { name: 'Preview cards' })).toBeVisible();
       expect(await preview.evaluate((el) => getComputedStyle(el, '::after').height)).toBe('2px');
