@@ -13,7 +13,7 @@ import {
 import { writingHighlights } from './writing-workflow';
 import { enhanceSelects } from './select-menu';
 import { renderDraftPicker } from './draft-picker';
-import { DeckSuggest } from './deck-suggest';
+import { DeckPicker } from './deck-picker';
 import { renderPanelHeader, renderSourceHeading } from './panel-header';
 import { renderErrorFeedback, scrollPanelToTop } from './error-feedback';
 
@@ -29,10 +29,10 @@ export class WritingView extends ItemView {
   private renderKey = '';
   private editorValues = new Map<string, string>();
   private dropdownCleanup?: () => void;
-  private deckSuggest?: DeckSuggest;
+  private deckPicker?: DeckPicker;
   private errorState?: { id: string; error: string; phase: WritingSession['phase'] };
   async onClose() {
-    this.deckSuggest?.close();
+    this.deckPicker?.close();
     this.dropdownCleanup?.();
     this.editorValues.clear();
   }
@@ -162,7 +162,8 @@ export class WritingView extends ItemView {
     this.render();
   }
   render() {
-    this.deckSuggest?.close();
+    this.deckPicker?.close();
+    this.deckPicker = undefined;
     this.dropdownCleanup?.();
     this.dropdownCleanup = undefined;
     const root = this.contentEl,
@@ -650,29 +651,29 @@ export class WritingView extends ItemView {
     const icon = deckRow.createSpan({ cls: 'cc-deck-icon' });
     setIcon(icon, 'layers');
     icon.setAttribute('aria-hidden', 'true');
-    const deck = this.field(deckRow, 'Writing deck', s.deck, 'deck', s, (v) => {
-      s.deck = v;
-      deck.title = v;
+    this.deckPicker = new DeckPicker(deckRow, root, {
+      value: s.deck,
+      names: () => this.host.deckNames,
+      onSelect: (value) => {
+        if (value === s.deck) return;
+        s.deck = value;
+        s.error = '';
+        this.host.persist();
+      },
+      refresh: () => this.host.refreshDecks(),
+      disabled: busy,
     });
-    deck.parentElement!.querySelector('label')?.addClass('cc-sr-only');
-    deck.placeholder = 'Choose an Anki deck';
-    deck.title = s.deck;
-    this.deckSuggest = new DeckSuggest(
-      this.host.app,
-      deck as HTMLInputElement,
-      () => this.host.deckNames ?? [],
-    );
     const options = this.section(destination, 'options', 'Options');
-    options.addClass('cc-destination-tools');
+    options.addClass('cc-technical', 'cc-destination-tools');
     options.addEventListener('toggle', () => {
       if (options.isConnected) this.sections.set('options', options.open);
     });
     this.button(options, 'Recheck selection', () => {
       void this.host.writing.analyse(s);
     }).disabled = busy || s.findings.some((f) => !!f.noteId);
-    const actions = footer.createDiv({ cls: 'cc-writing-footer-actions' }),
-      pending = this.pending(s);
     if (this.screen === 'done') return;
+    const actions = footer.createDiv({ cls: 'cc-footer-actions cc-writing-footer-actions' }),
+      pending = this.pending(s);
     if (!s.analysed) {
       actions.createSpan({ text: '0 cards selected' });
       this.button(

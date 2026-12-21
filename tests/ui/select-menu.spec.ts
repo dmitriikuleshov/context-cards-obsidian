@@ -247,28 +247,35 @@ test('long writing draft titles fit within the one-line chooser', async ({ page 
   );
   await expect(list).toBeHidden();
 });
-test('deck suggestions use the theme and still allow a new deck name', async ({ page }) => {
+test('the writing deck picker refreshes existing decks and saves new names', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 });
   await page.goto('/?writing=1');
   await page.evaluate(() => {
     const p = (window as any).writingPreview;
-    p.host.deckNames = ['English::Writing mistakes', 'English::Books::New book'];
-    p.view.render();
+    p.host.refreshDecks = async () => {
+      p.host.deckNames.push('English::Books::New book');
+    };
   });
-  const input = page.getByLabel('Writing deck', { exact: true });
-  await input.fill('writing');
-  const option = page.getByRole('option', { name: 'English::Writing mistakes', exact: true });
-  await expect(option).toBeVisible();
+  const deck = page.getByRole('button', { name: 'Deck', exact: true });
+  const picker = page.getByRole('group', { name: 'Choose an Anki deck', exact: true });
+  const search = picker.getByRole('searchbox', { name: 'Search decks' });
+  await deck.click();
+  await expect(search).toBeFocused();
+  await search.fill('New book');
+  const option = picker.getByRole('button', { name: 'New book English › Books', exact: true });
+  await expect(option).toHaveCount(0);
+  await picker.getByRole('button', { name: 'Refresh decks', exact: true }).click();
   await option.click();
-  await expect(input).toHaveValue('English::Writing mistakes');
-  expect(await page.evaluate(() => (window as any).writingPreview.session.deck)).toBe(
-    'English::Writing mistakes',
-  );
-  await expect(page.getByRole('listbox')).toHaveCount(0);
-  await input.fill('English::A brand new deck');
-  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(deck).toBeFocused();
+  await expect(deck).toHaveText('English › Books › New book');
+  await expect(picker).toBeHidden();
+  await deck.click();
+  await search.fill('English::A brand new deck');
+  await expect(deck).toHaveText('English › Books › New book');
+  await search.press('Enter');
+  await expect(picker).toBeHidden();
+  await expect(deck).toHaveText('English › A brand new deck');
   expect(await page.evaluate(() => (window as any).writingPreview.session.deck)).toBe(
     'English::A brand new deck',
   );
-  await expect(input).not.toHaveAttribute('list', /.+/);
 });

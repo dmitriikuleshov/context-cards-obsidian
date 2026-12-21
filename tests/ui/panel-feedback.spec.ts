@@ -87,7 +87,7 @@ for (const width of [340, 740]) {
       await expect(primary).toBeVisible();
       if (phase !== 'idle') {
         await expect(primary).toBeDisabled();
-        await expect(page.getByLabel('Writing deck', { exact: true })).toBeDisabled();
+        await expect(page.getByRole('button', { name: 'Deck', exact: true })).toBeDisabled();
       }
       if (phase === 'analysing') {
         await expect(primary).toHaveText('Find mistakes');

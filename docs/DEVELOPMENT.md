@@ -97,6 +97,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 - Show Explanation and Usage notes as separate Vocabulary draft fields directly below the book context.
 - Show the Examples editor directly in Vocabulary drafts with a static heading.
+- Use the Vocabulary deck picker and action-button layout in the Find mistakes footer.
 
 ## Current maintenance state
 

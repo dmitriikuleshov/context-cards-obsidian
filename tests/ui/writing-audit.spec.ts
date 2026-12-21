@@ -1,4 +1,28 @@
 import { test, expect } from '@playwright/test';
+
+for (const width of [320, 740]) {
+  test(`writing and vocabulary share the bottom bar controls at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    const styles = [];
+    for (const writing of [false, true]) {
+      await page.goto(writing ? '/?writing=1' : '/');
+      const footer = page.locator('.cc-footer');
+      const deck = footer.getByRole('button', { name: 'Deck', exact: true });
+      const action = footer.locator('.cc-footer-actions > .mod-cta');
+      await expect(deck).toBeVisible();
+      await expect(action).toBeVisible();
+      const measure = (el: Element) => {
+        const { backgroundColor, borderRadius, fontSize, minHeight, padding } =
+          getComputedStyle(el);
+        return { backgroundColor, borderRadius, fontSize, minHeight, padding };
+      };
+      styles.push([await deck.evaluate(measure), await action.evaluate(measure)]);
+      await expect(action).toBeInViewport();
+    }
+    expect(styles[1]).toEqual(styles[0]);
+  });
+}
+
 for (const height of [520, 720, 900]) {
   test(`writing footer stays at the pane bottom with short and long content at ${height}px`, async ({
     page,
@@ -180,7 +204,7 @@ for (const size of [
     await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
     const footer = page.locator('.cc-footer'),
       options = footer.locator('[data-writing-section=options]'),
-      deck = footer.getByLabel('Writing deck', { exact: true });
+      deck = footer.getByRole('button', { name: 'Deck', exact: true });
     await expect(deck).toBeVisible();
     await expect(page.getByRole('button', { name: 'Recheck selection', exact: true })).toBeHidden();
     const deckRect = (await deck.boundingBox())!,
@@ -205,14 +229,17 @@ for (const size of [
     await expect(footer.getByText('2 cards selected', { exact: true })).toBeVisible();
     if (size.width === 390)
       await page.screenshot({ path: '.test-artifacts/writing-options-vocabulary.png' });
-    await deck.fill('English::My new deck');
     await options.locator('summary').click();
-    await expect(deck).toHaveValue('English::My new deck');
     await expect(page.getByRole('button', { name: 'Recheck selection', exact: true })).toBeHidden();
     expect(Math.abs((await footer.boundingBox())!.height - before)).toBeLessThan(2);
+    await deck.click();
+    await page.getByRole('searchbox', { name: 'Search decks' }).fill('English::My new deck');
+    await page.getByRole('button', { name: /^Use as a new deck/ }).click();
+    await expect(deck).toHaveText('English › My new deck');
+    await expect(footer.getByRole('button', { name: 'Add 2 cards to Anki' })).toBeInViewport();
     // A background refresh must preserve the collapsed state and the edited deck.
     await page.evaluate(() => (window as any).writingPreview.view.render());
-    await expect(deck).toHaveValue('English::My new deck');
+    await expect(deck).toHaveText('English › My new deck');
     await expect(options).not.toHaveAttribute('open', '');
   });
 }
@@ -285,7 +312,7 @@ for (const size of [
     await reachable(page.getByRole('alert').last());
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.locator('[data-writing-section=options]>summary').click();
-    await reachable(page.getByLabel('Writing deck', { exact: true }));
+    await reachable(page.getByRole('button', { name: 'Deck', exact: true }));
     await reachable(page.getByRole('button', { name: 'Recheck selection', exact: true }));
     await page.locator('[data-writing-section=options]>summary').click();
     await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
