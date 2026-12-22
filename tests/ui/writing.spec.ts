@@ -257,6 +257,25 @@ test('cancellation stays on the correction and preserves the toggle state', asyn
   await expect(page.locator('.cc-writing-preview')).toHaveCount(0);
   await expect(choice(page)).toBeEnabled();
 });
+test('Recheck selection starts analysis for the current text and returns to corrections', async ({
+  page,
+}) => {
+  await selectTwo(page);
+  await button(page, 'Review 2 cards').click();
+  await page.evaluate(() => {
+    const { host, view, session } = (window as any).writingPreview;
+    host.writing.analyse = (draft: typeof session) => {
+      if (draft !== session) throw new Error('Expected the current draft');
+      draft.phase = 'analysing';
+      view.render();
+    };
+  });
+  await button(page, 'Recheck selection').click();
+  await expect(page.getByRole('status')).toContainText('Checking your writing');
+  await expect(page.getByRole('heading', { name: 'Review your writing' })).toBeVisible();
+  await expect(button(page, 'Recheck selection')).toBeDisabled();
+  await expect(button(page, 'Review 2 cards')).toBeDisabled();
+});
 test('partial export marks saved cards and retries only remaining notes', async ({ page }) => {
   await selectTwo(page);
   await button(page, 'Review 2 cards').click();
@@ -264,6 +283,7 @@ test('partial export marks saved cards and retries only remaining notes', async 
   await button(page, 'Add 2 cards to Anki').click();
   await expect(page.getByRole('alert')).toContainText('Cannot connect');
   await expect(page.getByText('✓ Already added', { exact: true })).toBeVisible();
+  await expect(button(page, 'Recheck selection')).toBeDisabled();
   const saved = page.getByRole('article', { name: 'Card 1', exact: true });
   await saved.getByRole('button', { name: 'Flip card', exact: true }).click();
   await expect(saved.locator('.cc-writing-answer')).toBeVisible();

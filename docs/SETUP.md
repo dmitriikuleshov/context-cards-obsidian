@@ -373,7 +373,7 @@ Under **More details**, you can change the exercise type or inspect other feedba
 
 ![Prepared writing exercise with a Flip card button and Add 1 card to Anki](images/writing-card.png)
 
-**Options → Recheck selection** analyses the text again and replaces unexported suggestions and exercises. Rechecking is disabled after a finding has been exported; use a fresh selection for new work. When all corrections are excluded, **Finish review** completes the review without exporting cards.
+**Recheck selection** in the bottom bar analyses the text again and returns to corrections. It replaces unexported suggestions and exercises. Rechecking is disabled after a finding has been exported; use a fresh selection for new work. When all corrections are excluded, **Finish review** completes the review without exporting cards.
 
 Optional style, unclear meaning and obvious typos cannot become practice cards. If the meaning is unclear, resolve it yourself before classifying the finding as a definite grammar/vocabulary correction.
 

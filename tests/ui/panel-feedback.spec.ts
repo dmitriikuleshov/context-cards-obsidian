@@ -83,7 +83,7 @@ for (const width of [340, 740]) {
       const bounds = (await footer.boundingBox())!;
       expect(bounds.y).toBeCloseTo(ready.y, 0);
       expect(bounds.height).toBeCloseTo(ready.height, 0);
-      const primary = page.locator('.cc-writing-footer-actions > button.mod-cta');
+      const primary = footer.locator('.cc-footer-actions > button.mod-cta');
       await expect(primary).toBeVisible();
       if (phase !== 'idle') {
         await expect(primary).toBeDisabled();

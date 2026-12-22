@@ -865,19 +865,6 @@
 .cc-writing-success {
   color: var(--cc-answer);
 }
-.cc-writing-destination .cc-deck-row {
-  padding-inline-end: 78px;
-}
-.cc-writing-footer-actions > span {
-  flex: 1;
-  align-self: center;
-  min-width: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .cc-writing-workflow .cc-writing-error {
   white-space: pre-wrap;
 }
@@ -1536,6 +1523,9 @@
   gap: 8px;
   padding-right: 62px;
   min-width: 0;
+}
+.cc-writing-workflow .cc-deck-row {
+  padding-right: 0;
 }
 .cc-deck-icon {
   display: flex;

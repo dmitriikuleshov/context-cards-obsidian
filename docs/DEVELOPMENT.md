@@ -97,7 +97,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 - Show Explanation and Usage notes as separate Vocabulary draft fields directly below the book context.
 - Show the Examples editor directly in Vocabulary drafts with a static heading.
-- Use the Vocabulary deck picker and action-button layout in the Find mistakes footer.
+- Use the Vocabulary deck picker and paired buttons in the Find mistakes footer. Recheck selection sits next to the primary action, which shows the card count when relevant.
 - Simplify the Find mistakes review by removing the repeated source name, suggestion count, click hint and small correction title.
 - Show one flippable preview per writing exercise. Keep editing in Corrections.
 

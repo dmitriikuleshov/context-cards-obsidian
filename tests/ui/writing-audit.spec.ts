@@ -50,9 +50,12 @@ for (const height of [520, 720, 900]) {
       p.view.render();
     });
     await pinned();
-    await page.locator('[data-writing-section=options] > summary').click();
+    await footer.getByRole('button', { name: 'Deck', exact: true }).click();
+    const search = page.getByRole('searchbox', { name: 'Search decks' });
+    await expect(search).toBeVisible();
     await pinned();
-    await page.locator('[data-writing-section=options] > summary').click();
+    await search.press('Escape');
+    await expect(search).toBeHidden();
     await page.evaluate(() => {
       const p = (window as any).writingPreview;
       p.session.capture.selected = 'A long passage to review. '.repeat(200);
@@ -65,7 +68,6 @@ for (const height of [520, 720, 900]) {
     const scroll = await body.evaluate((el) => el.scrollTop);
     await page.evaluate(() => (window as any).writingPreview.view.render());
     expect(await body.evaluate((el) => el.scrollTop)).toBe(scroll);
-    await page.locator('[data-writing-section=options] > summary').click();
     await pinned();
     if (height === 720)
       await page.screenshot({ path: '.test-artifacts/writing-footer-pinned.png' });
@@ -210,44 +212,32 @@ for (const size of [
     await page.goto('/?writing=1');
     await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
     const footer = page.locator('.cc-footer'),
-      options = footer.locator('[data-writing-section=options]'),
-      deck = footer.getByRole('button', { name: 'Deck', exact: true });
+      deck = footer.getByRole('button', { name: 'Deck', exact: true }),
+      recheck = footer.getByRole('button', { name: 'Recheck selection', exact: true }),
+      add = footer.getByRole('button', { name: 'Add 2 cards to Anki', exact: true });
     await expect(deck).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Recheck selection', exact: true })).toBeHidden();
+    await expect(recheck).toBeEnabled();
+    await expect(add).toBeEnabled();
+    await expect(footer.getByText('Options', { exact: true })).toHaveCount(0);
+    await expect(footer.getByText('2 cards selected', { exact: true })).toHaveCount(0);
     const deckRect = (await deck.boundingBox())!,
-      summaryRect = (await options.locator('summary').boundingBox())!;
-    expect(deckRect.x + deckRect.width).toBeLessThanOrEqual(summaryRect.x);
-    expect(Math.abs(deckRect.y - summaryRect.y)).toBeLessThan(16);
-    const before = (await footer.boundingBox())!.height;
-    await options.locator('summary').click();
-    await expect(options).toHaveAttribute('open', '');
-    await expect
-      .poll(async () => {
-        const r = await options.boundingBox();
-        const f = await footer.boundingBox();
-        return !!r && !!f && r.y >= f.y && r.y + r.height <= f.y + f.height;
-      })
-      .toBe(true);
-    expect((await footer.boundingBox())!.height).toBeGreaterThan(before);
-    await expect(
-      page.getByRole('button', { name: 'Recheck selection', exact: true }),
-    ).toBeVisible();
-    await expect(deck).toBeVisible();
-    await expect(footer.getByText('2 cards selected', { exact: true })).toBeVisible();
+      recheckRect = (await recheck.boundingBox())!,
+      addRect = (await add.boundingBox())!;
+    expect(deckRect.y + deckRect.height).toBeLessThanOrEqual(recheckRect.y);
+    expect(recheckRect.x + recheckRect.width).toBeLessThanOrEqual(addRect.x);
+    expect(recheckRect.y).toBeCloseTo(addRect.y);
+    expect(recheckRect.width).toBeCloseTo(addRect.width, 0);
+    expect(deckRect.x + deckRect.width).toBeCloseTo(addRect.x + addRect.width, 0);
     if (size.width === 390)
-      await page.screenshot({ path: '.test-artifacts/writing-options-vocabulary.png' });
-    await options.locator('summary').click();
-    await expect(page.getByRole('button', { name: 'Recheck selection', exact: true })).toBeHidden();
-    expect(Math.abs((await footer.boundingBox())!.height - before)).toBeLessThan(2);
+      await page.screenshot({ path: '.test-artifacts/writing-recheck-footer.png' });
     await deck.click();
     await page.getByRole('searchbox', { name: 'Search decks' }).fill('English::My new deck');
     await page.getByRole('button', { name: /^Use as a new deck/ }).click();
     await expect(deck).toHaveText('English › My new deck');
-    await expect(footer.getByRole('button', { name: 'Add 2 cards to Anki' })).toBeInViewport();
-    // A background refresh must preserve the collapsed state and the edited deck.
+    await expect(add).toBeInViewport();
     await page.evaluate(() => (window as any).writingPreview.view.render());
     await expect(deck).toHaveText('English › My new deck');
-    await expect(options).not.toHaveAttribute('open', '');
+    await expect(recheck).toBeVisible();
   });
 }
 for (const size of [
@@ -318,10 +308,8 @@ for (const size of [
     await expect(page.getByRole('alert').last()).toContainText('must change');
     await reachable(page.getByRole('alert').last());
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await page.locator('[data-writing-section=options]>summary').click();
     await reachable(page.getByRole('button', { name: 'Deck', exact: true }));
     await reachable(page.getByRole('button', { name: 'Recheck selection', exact: true }));
-    await page.locator('[data-writing-section=options]>summary').click();
     await page.getByRole('button', { name: 'Review 2 cards', exact: true }).click();
     for (const flip of await page.getByRole('button', { name: 'Flip card', exact: true }).all())
       await reachable(flip);

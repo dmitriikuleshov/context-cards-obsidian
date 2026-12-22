@@ -654,7 +654,7 @@ export class WritingView extends ItemView {
   private renderFooter(root: HTMLElement, s: WritingSession) {
     const busy = s.phase !== 'idle';
     const footer = root.createDiv({ cls: 'cc-footer' });
-    const destination = footer.createDiv({ cls: 'cc-destination cc-writing-destination' });
+    const destination = footer.createDiv({ cls: 'cc-destination' });
     const deckRow = destination.createDiv({ cls: 'cc-deck-row' });
     const icon = deckRow.createSpan({ cls: 'cc-deck-icon' });
     setIcon(icon, 'layers');
@@ -671,19 +671,8 @@ export class WritingView extends ItemView {
       refresh: () => this.host.refreshDecks(),
       disabled: busy,
     });
-    const options = this.section(destination, 'options', 'Options');
-    options.addClass('cc-technical', 'cc-destination-tools');
-    options.addEventListener('toggle', () => {
-      if (options.isConnected) this.sections.set('options', options.open);
-    });
-    this.button(options, 'Recheck selection', () => {
-      void this.host.writing.analyse(s);
-    }).disabled = busy || s.findings.some((f) => !!f.noteId);
-    if (this.screen === 'done') return;
-    const actions = footer.createDiv({ cls: 'cc-footer-actions cc-writing-footer-actions' }),
-      pending = this.pending(s);
+    const actions = footer.createDiv({ cls: 'cc-footer-actions' });
     if (!s.analysed) {
-      actions.createSpan({ text: '0 cards selected' });
       this.button(
         actions,
         'Find mistakes',
@@ -692,10 +681,13 @@ export class WritingView extends ItemView {
       ).disabled = busy;
       return;
     }
+    this.button(actions, 'Recheck selection', () => {
+      this.screen = 'review';
+      void this.host.writing.analyse(s);
+    }).disabled = busy || s.findings.some((f) => !!f.noteId);
+    if (this.screen === 'done') return;
     if (this.screen === 'preview') {
-      actions.createSpan({
-        text: `${pending.length} ${pending.length === 1 ? 'card' : 'cards'} selected`,
-      });
+      const pending = this.pending(s);
       const valid = pending.length > 0 && pending.every((f) => this.valid(f));
       this.button(
         actions,
@@ -707,7 +699,6 @@ export class WritingView extends ItemView {
         this.button(actions, 'Prepare missing cards', () => void this.prepare(s)).disabled = busy;
     } else {
       const count = this.selected(s).length;
-      actions.createSpan({ text: `${count} ${count === 1 ? 'card' : 'cards'} selected` });
       if (!count && s.findings.every((f) => f.dismissed || f.noteId))
         this.button(
           actions,
