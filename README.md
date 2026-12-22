@@ -33,6 +33,8 @@ No separate vocabulary notes to maintain. Your books stay in Obsidian; your spac
 
 Select your writing and click **Find mistakes**. Click a highlighted expression to inspect its correction, explanation and **Create an Anki card** checkbox. Keep the grammar and vocabulary corrections you want to practise, then choose **Review N cards** before exporting.
 
+Flip each preview card to check its answer. Use **Recheck selection** in the bottom bar to analyse the passage again.
+
 - **Correct the mistake:** repair a highlighted expression from your writing.
 - **Fill in the gap:** restore a specific corrected form in a sentence.
 
