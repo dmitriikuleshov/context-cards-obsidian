@@ -411,7 +411,7 @@ export class ContextSettings extends PluginSettingTab {
     this.dropdownCleanup?.();
     this.modelControl?.destroy();
     this.chatgptControl?.destroy();
-    this.containerEl.removeClass('cc-settings');
+    this.containerEl.classList.remove('cc-settings');
     super.hide();
   }
 }
