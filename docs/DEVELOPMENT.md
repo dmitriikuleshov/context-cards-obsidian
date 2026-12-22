@@ -95,13 +95,13 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-- Keep the panel, settings and plugin menus in the same charcoal and olive palette across Obsidian dark themes.
+No unreleased changes.
 
 ## Current maintenance state
 
-- Supported release: [**0.3.47**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.47), runtime tag commit **edda197**.
-- The release gives Vocabulary full-width tabs and inline teaching fields. Find mistakes has flippable cards, a simpler corrections screen and a direct Recheck selection action. Versioned changes are recorded in the GitHub release notes.
-- Release verification: 967 full-suite tests, all three coverage gates (355 analysis, 465 vocabulary and 175 ChatGPT tests), 109 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. All six published assets were verified.
+- Supported release: [**0.3.48**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.48), runtime tag commit **93f5717**.
+- The release gives Vocabulary, Find mistakes, and plugin controls a consistent charcoal and olive palette in dark mode. Versioned changes are recorded in the GitHub release notes.
+- Release verification: 967 full-suite tests, all three coverage gates (355 analysis, 465 vocabulary and 175 ChatGPT tests), 112 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. All six published assets were verified.
 - Provider checks use generated credentials, simulated responses and real loopback sockets. Real-account sign-in/refresh/revocation was not repeated, and no cloud inference requests were made for release verification. See [Testing](TESTING.md) for boundaries.
 - No active implementation handoff. Start the next task from the current branch, Git status and the relevant source files.
 - Platform, account and live-test limitations are recorded in [Setup](SETUP.md) and [Testing](TESTING.md).
