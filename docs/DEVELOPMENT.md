@@ -95,17 +95,13 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-- Show Explanation and Usage notes as separate Vocabulary draft fields directly below the book context.
-- Show the Examples editor directly in Vocabulary drafts with a static heading.
-- Use the Vocabulary deck picker and paired buttons in the Find mistakes footer. Recheck selection sits next to the primary action, which shows the card count when relevant.
-- Simplify the Find mistakes review by removing the repeated source name, suggestion count, click hint and small correction title.
-- Show one flippable preview per writing exercise. Keep editing in Corrections.
+No unreleased changes.
 
 ## Current maintenance state
 
-- Supported release: [**0.3.46**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.46), runtime tag commit **cfb926a**.
-- The release adds animated Vocabulary previews, compact Vocabulary answers in Anki, cleaner source excerpts, and scrollable draft navigation. Versioned changes are recorded in the GitHub release notes.
-- Release verification: 966 full-suite tests, all three coverage gates (355 analysis, 464 vocabulary and 175 ChatGPT tests), 104 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. All six published assets were verified.
+- Supported release: [**0.3.47**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.47), runtime tag commit **edda197**.
+- The release gives Vocabulary full-width tabs and inline teaching fields. Find mistakes has flippable cards, a simpler corrections screen and a direct Recheck selection action. Versioned changes are recorded in the GitHub release notes.
+- Release verification: 967 full-suite tests, all three coverage gates (355 analysis, 465 vocabulary and 175 ChatGPT tests), 109 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. All six published assets were verified.
 - Provider checks use generated credentials, simulated responses and real loopback sockets. Real-account sign-in/refresh/revocation was not repeated, and no cloud inference requests were made for release verification. See [Testing](TESTING.md) for boundaries.
 - No active implementation handoff. Start the next task from the current branch, Git status and the relevant source files.
 - Platform, account and live-test limitations are recorded in [Setup](SETUP.md) and [Testing](TESTING.md).
