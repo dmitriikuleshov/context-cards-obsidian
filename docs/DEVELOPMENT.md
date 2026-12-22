@@ -95,7 +95,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-No unreleased changes.
+- Keep the panel, settings and plugin menus in the same charcoal and olive palette across Obsidian dark themes.
 
 ## Current maintenance state
 

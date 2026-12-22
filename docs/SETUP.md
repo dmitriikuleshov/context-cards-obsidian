@@ -230,6 +230,8 @@ Read Markdown in **Reading Mode** or **Live Preview**, select a word or expressi
 
 Both modes share the **Context Cards** header, settings button and draft picker. The draft section scrolls with the content. With multiple drafts, the full-width list shows one draft per line, with the source title in Vocabulary or the date in Find mistakes. A single draft is shown as a label.
 
+In dark mode, Context Cards uses the same charcoal and olive palette across Obsidian themes. In light mode, it follows your Obsidian theme.
+
 The latest **four** drafts in each mode can be restored across restarts. The two lists are independent. Clearing either list keeps existing Anki notes.
 
 In Vocabulary, choose **Clear drafts…** to open a confirmation dialog with the draft count. The dialog blocks the Context Cards sidebar while the rest of Obsidian stays available. Use **Cancel** or press **Esc** while the dialog has focus to keep your drafts. Confirming stops any pending generation. **Undo** restores your drafts and edits without restarting those requests. It stays available until you create a new vocabulary draft or reload the plugin. Clearing is disabled during Anki export.

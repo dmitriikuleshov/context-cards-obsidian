@@ -111,7 +111,7 @@ for (const width of [320, 736]) {
       );
       await expect(page.locator('.cc-footer')).toHaveCSS(
         'background-color',
-        theme === 'dark' ? 'rgb(37, 37, 37)' : 'rgb(240, 239, 233)',
+        theme === 'dark' ? 'rgb(21, 21, 21)' : 'rgb(240, 239, 233)',
       );
       await expect(heading).toBeVisible();
       await expect(section.locator('.cc-examples-chevron')).toHaveCount(0);

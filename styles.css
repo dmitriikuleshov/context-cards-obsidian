@@ -10,6 +10,92 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Match the plugin's charcoal and olive palette across Obsidian dark themes. */
+.theme-dark :is(.cc-panel, .cc-settings, .cc-sidebar-dialog, .cc-floating, .cc-select-menu-host) {
+  --cc-dark-surface: #1f1f1f;
+  --cc-dark-input: #282828;
+  --background-primary: #1b1b1b;
+  --background-primary-alt: #181818;
+  --background-secondary: #151515;
+  --background-modifier-border: #343434;
+  --background-modifier-border-hover: #484848;
+  --background-modifier-hover: #2b2b2b;
+  --text-normal: #c6c6c6;
+  --text-muted: #8a8a8a;
+  --text-faint: #797979;
+  --text-error: #e16d76;
+  --text-warning: #d7a564;
+  --text-accent: #a7ba92;
+  --text-accent-hover: #c3d3b0;
+  --text-on-accent: #fff;
+  --interactive-normal: #2b2b2b;
+  --interactive-hover: #373737;
+  --interactive-accent: #657b50;
+  --interactive-accent-hover: #566b44;
+  --input-shadow: none;
+  --input-shadow-hover: none;
+  --font-interface: Inter, 'Segoe UI', sans-serif;
+  --font-text: var(--font-interface);
+  color: var(--text-normal);
+  color-scheme: dark;
+  font-family: var(--font-interface);
+}
+.theme-dark :is(.cc-panel, .cc-settings) {
+  background: var(--cc-dark-surface);
+  scrollbar-color: #494949 transparent;
+}
+:where(.theme-dark)
+  :is(.cc-panel, .cc-settings, .cc-sidebar-dialog, .cc-floating)
+  :is(button, input, select, textarea) {
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+}
+:where(.theme-dark)
+  :is(.cc-panel, .cc-settings, .cc-floating)
+  button:where(:not(.mod-cta, .clickable-icon)) {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--interactive-normal);
+  box-shadow: none;
+}
+:where(.theme-dark)
+  :is(.cc-panel, .cc-settings, .cc-floating)
+  button:where(:not(.mod-cta, .clickable-icon):hover:not(:disabled)) {
+  background: var(--interactive-hover);
+}
+.theme-dark .cc-panel :is(.cc-word, .cc-metadata-fields) input {
+  background: var(--cc-dark-input);
+}
+.theme-dark .cc-panel button.cc-deck-trigger {
+  background: var(--background-secondary);
+}
+.theme-dark .cc-panel-header > .clickable-icon {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.theme-dark .cc-panel-header > .clickable-icon:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.theme-dark .cc-settings .setting-item-name {
+  color: var(--text-normal);
+}
+.theme-dark .cc-settings .setting-item-description {
+  color: var(--text-muted);
+}
+.theme-dark .cc-settings :is(input:not([type='checkbox']), textarea) {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 7px;
+  background: var(--cc-dark-input);
+}
+.theme-dark .cc-settings :is(input, textarea):focus-visible {
+  border-color: #82966b;
+  outline: 1px solid #82966b;
+  outline-offset: -1px;
+}
 .cc-panel:not(.cc-writing-workflow) {
   /* Keep absolute field labels inside the panel's scroll container. */
   position: relative;
