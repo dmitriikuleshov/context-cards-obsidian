@@ -431,19 +431,23 @@ describe('editable review panel', () => {
     for (const label of inputLabels) expect(field(label).disabled, label).toBe(false);
     expect(view.contentEl.querySelector('.cc-answer-trigger')).toBeTruthy();
   });
-  it('shows generation and approval actions only in the editor', () => {
-    const { view, click } = setup();
-    const buttons = () =>
-      Array.from(view.contentEl.querySelectorAll('button')).map((b) => b.textContent);
-    expect(buttons()).toContain('Regenerate');
-    expect(buttons()).toContain('Add to Anki');
+  it('uses the same draft actions and destination in the editor and preview', () => {
+    const { view, draft, click, plugin } = setup();
+    const footer = () => view.contentEl.querySelector('.cc-footer')!;
+    const buttons = () => Array.from(footer().querySelectorAll('button')).map((b) => b.textContent);
+    const originalButtons = buttons();
     click('Preview cards');
-    expect(buttons()).not.toContain('Regenerate');
-    expect(buttons()).not.toContain('Add to Anki');
-    expect(view.contentEl.querySelector('.cc-footer')!.childElementCount).toBe(0);
-    click('Edit draft');
-    expect(buttons()).toContain('Regenerate');
-    expect(buttons()).toContain('Add to Anki');
+    expect(buttons()).toEqual(originalButtons);
+    expect(footer().querySelector('.cc-deck-trigger')).toBeTruthy();
+    expect(footer().querySelector('summary')?.textContent).toBe('Tags');
+    click('Regenerate');
+    expect(plugin.generate).toHaveBeenCalledWith(draft);
+    click('Add to Anki');
+    expect(plugin.approve).toHaveBeenCalledWith(draft);
+
+    draft.phase = 'saved';
+    view.render();
+    expect(footer().childElementCount).toBe(0);
   });
   it('previews both directions without exposing the expression on the recall front', () => {
     const { view, click } = setup();

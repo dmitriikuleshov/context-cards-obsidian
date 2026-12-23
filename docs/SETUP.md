@@ -212,7 +212,7 @@ You do not need to create the destination deck or note type manually: the plugin
 ### Verify your first note and sync
 
 1. Open a Markdown text in Obsidian, select a word and click **Explain word / phrase**.
-2. Review the generated draft and click **Add to Anki** in **Edit draft**.
+2. Review the generated draft and click **Add to Anki** from the bottom bar in **Edit draft** or **Preview cards**.
 3. After **Two cards added to Anki**, select **Open in Anki**, or open Anki's Browse window.
 4. Check both **Recognition** and **Recall**. They are two cards from one note, not two independent notes.
 
@@ -273,7 +273,7 @@ New vocabulary drafts start with the selected sentence and its neighbours. Gener
 
 Each usage card starts with its editable meaning, followed by a numbered sentence list. **Add example** and **Delete usage** sit at the bottom of each card. The model selects the number of groups within your configured limit. Different topics can illustrate the same meaning.
 
-The Examples heading aligns with the other draft fields. Delete controls are flat and turn red on hover or keyboard focus. The footer follows the Obsidian theme, with a green **Add to Anki** button. Labels remain available to screen readers while the plugin suppresses Obsidian's hover popups.
+The Examples heading aligns with the other draft fields. Delete controls are flat and turn red on hover or keyboard focus. The green **Add to Anki** button is in the bottom bar on both tabs. Labels remain available to screen readers while the plugin suppresses Obsidian's hover popups.
 
 Use **Add usage** to create another meaning group and **Add example** to add a sentence inside a group. The trash buttons delete one usage or sentence. **Undo** restores deletions without discarding subsequent edits. Manual additions are not limited by the generation counts in settings, and are saved with the draft. Complete or delete unfinished entries before adding to Anki. Delete all usages to omit Examples from the cards. These edits apply to the current draft, not notes already added to Anki.
 

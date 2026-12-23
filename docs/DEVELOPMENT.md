@@ -95,7 +95,7 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-No unreleased changes.
+- Keep the Vocabulary bottom bar available in Preview cards so users can choose a deck, edit tags, regenerate, or export without switching tabs.
 
 ## Current maintenance state
 

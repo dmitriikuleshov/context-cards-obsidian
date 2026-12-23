@@ -64,6 +64,14 @@ for (const width of [340, 1000]) {
       const card = page.locator('.cc-preview-card');
       const flip = card.getByRole('button', { name: 'Flip card', exact: true });
       const frame = page.frameLocator('iframe');
+      const footer = page.locator('.cc-footer');
+      const add = footer.getByRole('button', { name: 'Add to Anki', exact: true });
+      await expect(footer.getByRole('button', { name: 'Deck', exact: true })).toBeVisible();
+      const tags = footer.locator('summary').filter({ hasText: /^Tags$/ });
+      await expect(tags).toBeVisible();
+      await expect(footer.getByRole('button', { name: 'Regenerate', exact: true })).toBeEnabled();
+      await expect(add).toBeEnabled();
+      await expect(add).toBeInViewport();
       await expect(recognition).toHaveAttribute('aria-pressed', 'true');
       await expect(recall).toHaveAttribute('aria-pressed', 'false');
       await expect(modes.getByRole('button')).toHaveCount(2);
@@ -83,6 +91,7 @@ for (const width of [340, 1000]) {
       await flip.focus();
       await page.keyboard.press('Enter');
       await expect(card.locator('.cc-preview-side')).toHaveText('Answer');
+      await expect(add).toBeInViewport();
       await expect(frame.locator('.cc-expression')).toHaveText('brushed off');
       await expect(flip).toBeFocused();
       await expect(recall).toHaveAttribute('aria-pressed', 'true');

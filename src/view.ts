@@ -501,6 +501,7 @@ export class ReviewView extends ItemView {
     if (this.tab === 'preview') this.renderPreview(body, draft);
     else this.renderEditor(body, draft);
     this.footer = root.createDiv({ cls: 'cc-footer' });
+    if (draft.phase !== 'saved') this.renderDestination(this.footer, draft);
     this.refreshFooter(draft);
     if (focusKey) {
       const replacement = Array.from(
@@ -616,42 +617,6 @@ export class ReviewView extends ItemView {
     let exampleState = this.exampleStates.get(draft);
     if (!exampleState) this.exampleStates.set(draft, (exampleState = new ExamplesEditorState()));
     renderExamplesEditor(examples, draft, exampleState, () => this.changed(draft), disabled);
-    const destination = body.createDiv({ cls: 'cc-destination' });
-    this.destination = destination;
-    const deckRow = destination.createDiv({ cls: 'cc-deck-row' });
-    const icon = deckRow.createSpan({ cls: 'cc-deck-icon' });
-    setIcon(icon, 'layers');
-    icon.setAttribute('aria-hidden', 'true');
-    this.deckPicker = new DeckPicker(deckRow, this.contentEl, {
-      value: draft.deck,
-      names: () => this.plugin.deckNames,
-      onSelect: (value) => {
-        if (value !== draft.deck)
-          update(() => {
-            draft.deck = value;
-          });
-      },
-      refresh: () => this.plugin.refreshDecks(),
-      disabled,
-    });
-    const technical = this.section(destination, 'anki', 'Tags');
-    technical.addClass('cc-technical');
-    technical.addClass('cc-destination-tools');
-    let tags = this.tagStates.get(draft);
-    if (!tags || tags.value !== draft.tags) {
-      tags = new TagEditorState(draft.tags);
-      this.tagStates.set(draft, tags);
-    }
-    tags.render(
-      technical,
-      (value) => {
-        if (value !== draft.tags)
-          update(() => {
-            draft.tags = value;
-          });
-      },
-      disabled,
-    );
     const enabled: Record<string, boolean> = {
       Grammar: f.grammar,
       'American IPA': f.ipa !== 'off',
@@ -669,6 +634,43 @@ export class ReviewView extends ItemView {
     if (disabled)
       for (const control of Array.from(body.querySelectorAll('input,textarea,button')))
         (control as HTMLInputElement).disabled = true;
+  }
+  private renderDestination(footer: HTMLElement, draft: Draft) {
+    const disabled = draft.phase !== 'editing';
+    const destination = footer.createDiv({ cls: 'cc-destination' });
+    this.destination = destination;
+    const deckRow = destination.createDiv({ cls: 'cc-deck-row' });
+    const icon = deckRow.createSpan({ cls: 'cc-deck-icon' });
+    setIcon(icon, 'layers');
+    icon.setAttribute('aria-hidden', 'true');
+    this.deckPicker = new DeckPicker(deckRow, this.contentEl, {
+      value: draft.deck,
+      names: () => this.plugin.deckNames,
+      onSelect: (value) => {
+        if (value === draft.deck) return;
+        draft.deck = value;
+        this.changed(draft);
+      },
+      refresh: () => this.plugin.refreshDecks(),
+      disabled,
+    });
+    const technical = this.section(destination, 'anki', 'Tags');
+    technical.addClass('cc-technical');
+    technical.addClass('cc-destination-tools');
+    let tags = this.tagStates.get(draft);
+    if (!tags || tags.value !== draft.tags) {
+      tags = new TagEditorState(draft.tags);
+      this.tagStates.set(draft, tags);
+    }
+    tags.render(
+      technical,
+      (value) => {
+        if (value === draft.tags) return;
+        draft.tags = value;
+        this.changed(draft);
+      },
+      disabled,
+    );
   }
   private renderContext(body: HTMLElement, draft: Draft, readOnly: boolean) {
     const section = body.createDiv({ cls: 'cc-context-field' });
@@ -825,15 +827,13 @@ export class ReviewView extends ItemView {
       this.warning.toggleClass('is-visible', !!draft.error || draft.status !== 'ready');
     }
     if (!this.footer) return;
-    if (draft.phase === 'saved' || this.tab === 'preview') {
+    if (draft.phase === 'saved') {
       this.footer.empty();
       return;
     }
     // Keep destination inputs mounted while footer validation/actions refresh on each keystroke.
     for (const child of Array.from(this.footer.children))
       if (child !== this.destination) child.remove();
-    if (this.destination && this.destination.parentElement !== this.footer)
-      this.footer.appendChild(this.destination);
     if (draft.duplicates?.length) {
       const duplicate = this.footer.createDiv({ cls: 'cc-duplicate' });
       duplicate.createDiv({ text: 'This expression is already in Anki.' });
