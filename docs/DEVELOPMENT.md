@@ -95,12 +95,12 @@ Consolidate related entries, revise them as behavior changes, and remove entries
 
 ## Unreleased changes
 
-- Keep the Vocabulary bottom bar available in Preview cards so users can choose a deck, edit tags, regenerate, or export without switching tabs.
+No unreleased changes.
 
 ## Current maintenance state
 
-- Supported release: [**0.3.48**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.48), runtime tag commit **93f5717**.
-- The release gives Vocabulary, Find mistakes, and plugin controls a consistent charcoal and olive palette in dark mode. Versioned changes are recorded in the GitHub release notes.
+- Supported release: [**0.3.49**](https://github.com/dmitriikuleshov/context-cards-obsidian/releases/tag/0.3.49), runtime tag commit **c37a591**.
+- The Vocabulary bottom bar is available in both Edit draft and Preview cards. Versioned changes are recorded in the GitHub release notes.
 - Release verification: 967 full-suite tests, all three coverage gates (355 analysis, 465 vocabulary and 175 ChatGPT tests), 112 browser checks, both temporary-Anki checks and package verification passed. Both GitHub workflows passed for the release commit. All six published assets were verified.
 - Provider checks use generated credentials, simulated responses and real loopback sockets. Real-account sign-in/refresh/revocation was not repeated, and no cloud inference requests were made for release verification. See [Testing](TESTING.md) for boundaries.
 - No active implementation handoff. Start the next task from the current branch, Git status and the relevant source files.
