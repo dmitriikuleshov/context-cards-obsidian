@@ -2,7 +2,7 @@
 
 **Learn the words you meet. Practise the mistakes you make.**
 
-![Context Cards in Obsidian: reading The Call of Cthulhu alongside an editable vocabulary draft](docs/images/example.png)
+![Context Cards in Obsidian: reading The Call of Cthulhu alongside an editable vocabulary draft](docs/images/example1.png)
 
 ## 1. Install Obsidian
 
